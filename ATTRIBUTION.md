@@ -7,6 +7,14 @@ Fotografen, Lizenzen und Originaldateien sind in den
 [Bildnachweisen für Berge](assets/mountains/ATTRIBUTION.md) aufgeführt.
 Die Bildlizenzen gelten unabhängig von der Lizenz des Anwendungscodes.
 
+## Stadtfotos
+
+Die Stadtinformationen zeigen lokal gespeicherte Vorschaubilder aus Wikimedia Commons.
+Fotografen, Lizenzen und Originaldateien sind in den
+[Bildnachweisen für Städte](assets/cities/ATTRIBUTION.md) aufgeführt und von den
+Stadtinformationen aus erreichbar. Die Fotos wurden ausschließlich skaliert;
+die jeweiligen Bildlizenzen gelten unabhängig von der Lizenz des Anwendungscodes.
+
 ## Anwendung
 
 WorldQuiz steht unter GPL-3.0-or-later, siehe [LICENSE](LICENSE).
@@ -187,3 +195,20 @@ Skagerrak wird als eigenständiges Meeresziel geführt, obwohl das Originalfeatu
 trennt die dänischen Meerengen südlich des Kattegats von dessen eigentlicher
 Fläche; Öresund bleibt ebenfalls bei der Ostsee. Als geografische Referenz dient
 [SMHI, Kattegatt – havet i väster](https://www.smhi.se/download/18.18f5a56618fc9f08e8329f08/1717801165122/Oceanografi_18%20Kattegatt%20-%20havet%20i%20v%C3%A4ster..pdf).
+
+## Berühmte Städte (Public Domain)
+
+48 redaktionell ausgewählte Städte aus Natural Earth **Populated Places, 1:50m**,
+[Datensatz](https://www.naturalearthdata.com/downloads/50m-cultural-vectors/50m-populated-places/),
+abgerufen am 30. November 2026 aus
+[natural-earth-vector](https://github.com/nvkelso/natural-earth-vector/blob/master/geojson/ne_50m_populated_places.geojson).
+Die Koordinaten stehen unter den [Public-Domain-Nutzungsbedingungen von Natural Earth](https://www.naturalearthdata.com/about/terms-of-use/).
+`assets/data/cities-source.geojson` enthält den ausgewählten Quellsnapshot mit
+Punktgeometrie und den Feldern NE_ID, NAME, NAME_DE, ISO_A2 und WIKIDATAID.
+`cities-catalog.json` ergänzt Quizkennungen, deutsche Namen, feste Lernregionen
+und Wikipedia-Links; `cities.json` ergänzt die projizierten Kartenanker.
+Jede der sechs Regionen enthält acht Städte. Istanbul ist Asien, Moskau Europa
+zugeordnet. Die Auswahl ist keine Rangliste nach Einwohnerzahl oder Bekanntheit.
+Die Punkte zeigen ungefähre Stadtzentren, keine Stadtgrenzen. Wikipedia dient
+zum Weiterlesen; es werden keine Artikeltexte übernommen. Stadtfotos aus
+Wikimedia Commons sind separat mit ihren Bildlizenzen oben nachgewiesen.

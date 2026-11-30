@@ -981,6 +981,9 @@ input:focus-visible { outline:3px solid #ffcf66; outline-offset:3px; }
 .riverInfo .countryHeader { grid-template-columns:minmax(0,1fr); padding-right:48px; }
 #mountainImage { display:block; width:100%; max-width:240px; height:140px; object-fit:contain; border-radius:6px; margin-top:12px; }
 #mountainImage[hidden] { display:none; }
+#cityPhoto { margin:12px 0; max-width:240px; }
+#cityImage { display:block; width:100%; height:140px; object-fit:contain; border-radius:6px; }
+#cityPhoto figcaption { margin-top:4px; font-size:.75rem; }
 
 .mountain { outline:none; cursor:pointer; }
 .mountain-hit { fill:transparent; pointer-events:all; }
@@ -1012,3 +1015,14 @@ input:focus-visible { outline:3px solid #ffcf66; outline-offset:3px; }
 .lake-mode .country { cursor:default; pointer-events:none; }
 .marine-mode .country:hover,.marine-mode .country.selected { fill:#2a3a63; stroke:#8090ad; stroke-width:.65; }
 .marine-mode .marker,.lake-mode .marker { display:none; }
+
+.city { outline:none; cursor:pointer; }
+.city-hit { fill:transparent; pointer-events:all; }
+.city-dot { fill:#e8b0ff; stroke:#442858; stroke-width:1.5; vector-effect:non-scaling-stroke; pointer-events:none; }
+.city.outside .city-dot { fill:#a492b2; }
+.city:hover .city-dot,.city.selected .city-dot { fill:#f8e6ff; stroke:#fff; }
+.city:focus-visible .city-dot { stroke:#ffcf66; stroke-width:3; }
+.city.correct .city-dot { fill:var(--good); stroke:#d2ffea; stroke-width:2; }
+.city.wrong .city-dot { fill:var(--bad); stroke:#fff; stroke-width:2; }
+.city-mode .country { pointer-events:none; cursor:default; }
+.city-mode .marker { display:none; }

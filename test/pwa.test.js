@@ -42,6 +42,7 @@ test("precache contains the entire bundle and changes only when its inputs chang
     "assets/data/world-source.geojson", "assets/data/ODbL.txt", "ATTRIBUTION.md", "rivers.js",
     "assets/data/rivers.json", "assets/data/rivers-catalog.json", "assets/data/rivers-source.geojson",
     "mountains.js", "assets/data/mountains.json", "assets/data/mountains-catalog.json", "progress.js", "progress-view.js", "water.js", "assets/data/marine.json", "assets/data/lake.json",
+    "cities.js", "assets/data/cities.json", "assets/data/cities-catalog.json", "assets/data/cities-source.geojson",
     "assets/data/marine-catalog.json", "assets/data/lake-catalog.json", "assets/data/marine-source.geojson", "assets/data/lake-source.geojson"]) {
     assert.ok(first.paths.includes(path), path);
   }
@@ -50,6 +51,10 @@ test("precache contains the entire bundle and changes only when its inputs chang
   for (const mountain of mountains) assert.ok(first.paths.includes(`assets/mountains/${mountain.code}.jpg`));
   assert.ok(first.paths.includes('assets/mountains/metadata.json'));
   assert.ok(first.paths.includes('assets/mountains/ATTRIBUTION.md'));
+  const cities = JSON.parse(await readFile(new URL('../assets/data/cities.json', import.meta.url)));
+  for (const city of cities) assert.ok(first.paths.includes(`assets/cities/${city.code}.jpg`));
+  assert.ok(first.paths.includes('assets/cities/metadata.json'));
+  assert.ok(first.paths.includes('assets/cities/ATTRIBUTION.md'));
   await writeFile(join(directory, "world.svg"), "changed map");
   assert.notEqual((await buildOfflineWorker(directory)).version, first.version);
 });

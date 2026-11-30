@@ -1,0 +1,52 @@
+# Bildnachweise: Städte
+
+Lokal gespeicherte Vorschaubilder aus Wikimedia Commons. Die Fotos wurden ausschließlich skaliert.
+
+- **Kairo** — Wael El Sisi; [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0); [Originaldatei](https://commons.wikimedia.org/wiki/File:Cairo_From_Tower_(cropped).jpg).
+- **Casablanca** — Chah.salah; [CC0](http://creativecommons.org/publicdomain/zero/1.0/deed.en); [Originaldatei](https://commons.wikimedia.org/wiki/File:Casa_finance_city_6_(cropped).jpg).
+- **Lagos** — FrankvEck; [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0); [Originaldatei](https://commons.wikimedia.org/wiki/File:Lagos-centre-from-executive-lounge-Continental-hotel-2026-IMG_7970.jpg).
+- **Nairobi** — Daniel Case; [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0); [Originaldatei](https://commons.wikimedia.org/wiki/File:Nairobi_skyline_from_Gem_Hotel.jpg).
+- **Kapstadt** — Der Berzerker from Washington, DC, USA; [CC BY-SA 2.0](https://creativecommons.org/licenses/by-sa/2.0); [Originaldatei](https://commons.wikimedia.org/wiki/File:Camps_bay_(53460319478)_(cropped).jpg).
+- **Johannesburg** — Mark Hillary; [CC BY 2.0](https://creativecommons.org/licenses/by/2.0); [Originaldatei](https://commons.wikimedia.org/wiki/File:Johannesburg_skyline_2017.jpg).
+- **Addis Abeba** — Abshewaga; [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0); [Originaldatei](https://commons.wikimedia.org/wiki/File:Addis_in_night.jpg).
+- **Dakar** — mostroneddo; [CC BY 2.0](https://creativecommons.org/licenses/by/2.0); [Originaldatei](https://commons.wikimedia.org/wiki/File:Dakar-Ind%C3%A9pendance.jpg).
+- **Tokio** — Morio; [CC BY-SA 3.0](http://creativecommons.org/licenses/by-sa/3.0/); [Originaldatei](https://commons.wikimedia.org/wiki/File:Skyscrapers_of_Shinjuku_2009_January.jpg).
+- **Peking** — N509FZ; [CC BY 4.0](https://creativecommons.org/licenses/by/4.0); [Originaldatei](https://commons.wikimedia.org/wiki/File:Skyline_of_Beijing_CBD_with_B-5906_approaching_(20211016171955)_(1).jpg).
+- **Shanghai** — xiquinhosilva; [CC BY 2.0](https://creativecommons.org/licenses/by/2.0); [Originaldatei](https://commons.wikimedia.org/wiki/File:Huangpu_Park_20124-Shanghai_(32208802494).jpg).
+- **Mumbai** — Rutiknatekar; [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0); [Originaldatei](https://commons.wikimedia.org/wiki/File:Mumbai_Bandra-Worli_Sea_Link.jpg).
+- **Bangkok** — Ninara from Helsinki, Finland; [CC BY 2.0](https://creativecommons.org/licenses/by/2.0); [Originaldatei](https://commons.wikimedia.org/wiki/File:4Y1A1159_Bangkok_(33536795515).jpg).
+- **Singapur** — Reema Jalihal; [CC0](http://creativecommons.org/publicdomain/zero/1.0/deed.en); [Originaldatei](https://commons.wikimedia.org/wiki/File:Skyline_of_Singapore_from_Marina_Bay_Sands.jpg).
+- **Dubai** — Sergei Gussev; [CC BY 2.0](https://creativecommons.org/licenses/by/2.0); [Originaldatei](https://commons.wikimedia.org/wiki/File:Dubai_Sklyline.jpg).
+- **Istanbul** — Hunanuk; [CC0](http://creativecommons.org/publicdomain/zero/1.0/deed.en); [Originaldatei](https://commons.wikimedia.org/wiki/File:Historical_peninsula_and_modern_skyline_of_Istanbul.jpg).
+- **London** — Ilya Grigorik; [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0); [Originaldatei](https://commons.wikimedia.org/wiki/File:London_Skyline_(125508655).jpeg).
+- **Paris** — Yann Caradec from Paris, France; [CC BY-SA 2.0](https://creativecommons.org/licenses/by-sa/2.0); [Originaldatei](https://commons.wikimedia.org/wiki/File:La_Tour_Eiffel_vue_de_la_Tour_Saint-Jacques,_Paris_ao%C3%BBt_2014_(2).jpg).
+- **Berlin** — File:Museumsinsel Berlin Juli 2021 1 (cropped).jpg : Kasa Fue derivative work: Georgfotoart; [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0); [Originaldatei](https://commons.wikimedia.org/wiki/File:Museumsinsel_Berlin_Juli_2021_1_(cropped)_b.jpg).
+- **Rom** — FeaturedPics; [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0); [Originaldatei](https://commons.wikimedia.org/wiki/File:Colosseo_2020.jpg).
+- **Madrid** — Zarateman; [CC0](http://creativecommons.org/publicdomain/zero/1.0/deed.en); [Originaldatei](https://commons.wikimedia.org/wiki/File:Madrid_-_Sky_Bar_360%C2%BA_(Hotel_Riu_Plaza_Espa%C3%B1a),_vistas_19.jpg).
+- **Barcelona** — M McBey; [CC BY 2.0](https://creativecommons.org/licenses/by/2.0); [Originaldatei](https://commons.wikimedia.org/wiki/File:Evening_light_over_Barcelona.jpg).
+- **Amsterdam** — Nan Palmero from San Antonio, TX, USA; [CC BY 2.0](https://creativecommons.org/licenses/by/2.0); [Originaldatei](https://commons.wikimedia.org/wiki/File:Amsterdam_Canal_Houses_(52556779860).jpg).
+- **Moskau** — U.S. Department of State; Public domain; [Originaldatei](https://commons.wikimedia.org/wiki/File:Saint_Basil%27s_Cathedral_and_the_Red_Square.jpg).
+- **New York** — Dllu; [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0); [Originaldatei](https://commons.wikimedia.org/wiki/File:View_of_Empire_State_Building_from_Rockefeller_Center_New_York_City_dllu_(cropped).jpg).
+- **Los Angeles** — Gnaphron; [CC BY-SA 2.0](https://creativecommons.org/licenses/by-sa/2.0); [Originaldatei](https://commons.wikimedia.org/wiki/File:Hollywood_sign_(8485145044).jpg).
+- **San Francisco** — Craig Howell from San Carlos, CA, USA; [CC BY 2.0](https://creativecommons.org/licenses/by/2.0); [Originaldatei](https://commons.wikimedia.org/wiki/File:Zeppelin-ride-020100925-195_(5029394846).jpg).
+- **Chicago** — File:Chicago River ferry.jpg : John Picken derivative work: Georgfotoart; [CC BY 2.0](https://creativecommons.org/licenses/by/2.0); [Originaldatei](https://commons.wikimedia.org/wiki/File:Chicago_River_ferry_b.jpg).
+- **Toronto** — Dillan Payne; [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0); [Originaldatei](https://commons.wikimedia.org/wiki/File:Toronto_Skyline_from_Snake_Island,_September_11_2026_(01).jpg).
+- **Vancouver** — Quintin Soloviev; [CC BY 4.0](https://creativecommons.org/licenses/by/4.0); [Originaldatei](https://commons.wikimedia.org/wiki/File:Skyline_of_Vancouver,_Canada.jpg).
+- **Mexiko-Stadt** — Gobierno CDMX; [CC0](http://creativecommons.org/publicdomain/zero/1.0/deed.en); [Originaldatei](https://commons.wikimedia.org/wiki/File:Sobrevuelos_CDMX_HJ2A4913_(25514321687)_(cropped).jpg).
+- **Havanna** — RenaatPeeters; [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0); [Originaldatei](https://commons.wikimedia.org/wiki/File:DJI_0197_crp_wiki.jpg).
+- **Rio de Janeiro** — Rafael Rabello de Barros; [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0); [Originaldatei](https://commons.wikimedia.org/wiki/File:Cidade_Maravilhosa.jpg).
+- **São Paulo** — Agent010; [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0); [Originaldatei](https://commons.wikimedia.org/wiki/File:Marginal_Pinheiros_e_Jockey_Club.jpg).
+- **Buenos Aires** — Deensel; [CC BY 2.0](https://creativecommons.org/licenses/by/2.0); [Originaldatei](https://commons.wikimedia.org/wiki/File:Puerto_Madero,_Buenos_Aires_(40689219792)_(cropped).jpg).
+- **Lima** — David Felipe Ruiz Hoyos; [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0); [Originaldatei](https://commons.wikimedia.org/wiki/File:Bas%C3%ADlica_Catedral_Metropolitana_de_Lima_(cropped).jpg).
+- **Santiago de Chile** — Miguel hernandez; [CC BY-SA 2.0](https://creativecommons.org/licenses/by-sa/2.0); [Originaldatei](https://commons.wikimedia.org/wiki/File:Palacio_de_La_Moneda_-_miguelreflex.jpg).
+- **Bogotá** — Pedro Szekely from Los Angeles, USA; [CC BY-SA 2.0](https://creativecommons.org/licenses/by-sa/2.0); [Originaldatei](https://commons.wikimedia.org/wiki/File:Bogota,_Colombia_(36668708290).jpg).
+- **Quito** — Asamblea Nacional del Ecuador; [CC BY-SA 2.0](https://creativecommons.org/licenses/by-sa/2.0); [Originaldatei](https://commons.wikimedia.org/wiki/File:FACHADA_ASAMBLEA_NACIONAL._QUITO,_20_DE_FEBRERO_2020._01.jpg).
+- **Montevideo** — Eduardo Ruggieri; [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0); [Originaldatei](https://commons.wikimedia.org/wiki/File:PALACIO_LEGISLATIVO_01.JPG).
+- **Sydney** — Benh LIEU SONG ( Flickr ); [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0); [Originaldatei](https://commons.wikimedia.org/wiki/File:Sydney_Opera_House_and_Harbour_Bridge_Dusk_(2)_2019-06-21.jpg).
+- **Melbourne** — Melbpal; [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0); [Originaldatei](https://commons.wikimedia.org/wiki/File:Melbourne_skyline_sor.jpg).
+- **Brisbane** — Chris Olszewski; [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0); [Originaldatei](https://commons.wikimedia.org/wiki/File:Brisbane_CBD_seen_from_Kangaroo_Point,_2024,_01_(2).jpg).
+- **Perth** — File:Perth CBD skyline from State War Memorial Lookout, 2023, 04.jpg : Kgbo derivative work: Georgfotoart; [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0); [Originaldatei](https://commons.wikimedia.org/wiki/File:Perth_CBD_skyline_from_State_War_Memorial_Lookout,_2023,_04_b.jpg).
+- **Auckland** — elpinto007; [CC BY-SA 2.0](https://creativecommons.org/licenses/by-sa/2.0); [Originaldatei](https://commons.wikimedia.org/wiki/File:Auckland_skyline_-_May_2024_(2).jpg).
+- **Wellington** — russellstreet; [CC BY-SA 2.0](https://creativecommons.org/licenses/by-sa/2.0); [Originaldatei](https://commons.wikimedia.org/wiki/File:Seddon_Statue_in_Parliament_Grounds.jpg).
+- **Suva** — Maksym Kozlenko; [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0); [Originaldatei](https://commons.wikimedia.org/wiki/File:Suva,_Fiji_77.jpg).
+- **Port Moresby** — MSchlauch; Public domain; [Originaldatei](https://commons.wikimedia.org/wiki/File:Port_Moresby_Town2_Mschlauch.jpg).

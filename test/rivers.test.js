@@ -144,7 +144,7 @@ test('offline data generation reproduces committed country, river and mountain a
   await cp(new URL('../assets/data/', import.meta.url), join(directory, 'assets/data'), { recursive: true });
   execFileSync('python3', [join(directory, 'scripts/generate-data.py')]);
   execFileSync('python3', ['-c', 'import sys, xml.etree.ElementTree as ET; ET.parse(sys.argv[1])', join(directory, 'src/world.svg')]);
-  for (const file of ['assets/data/countries.json', 'assets/data/rivers.json', 'assets/data/mountains.json', 'assets/data/marine.json', 'assets/data/lake.json', 'src/world.svg']) {
+  for (const file of ['assets/data/countries.json', 'assets/data/rivers.json', 'assets/data/mountains.json', 'assets/data/marine.json', 'assets/data/lake.json', 'assets/data/cities.json', 'src/world.svg']) {
     assert.equal(await readFile(join(directory, file), 'utf8'), await read(file), file);
   }
 });

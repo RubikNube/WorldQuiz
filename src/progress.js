@@ -1,13 +1,13 @@
 import { CONTINENTS, currentQuestion, questionTopic } from './game.js';
 
-export const PROGRESS_TOPICS = ['quiz', 'capitals', 'flags', 'population', 'river', 'mountain', 'marine', 'lake'];
+export const PROGRESS_TOPICS = ['quiz', 'capitals', 'flags', 'population', 'river', 'mountain', 'marine', 'lake', 'city'];
 const KEY = 'worldQuizProgress';
 const integer = n => Number.isSafeInteger(n) && n >= 0;
 const timestamp = n => integer(n) && n <= 8640000000000000;
 
-export function createProgress(countries, storageProvider = () => globalThis.localStorage, rivers = [], mountains = [], clock = Date.now, waterPools = {}) {
+export function createProgress(countries, storageProvider = () => globalThis.localStorage, rivers = [], mountains = [], clock = Date.now, extraPools = {}) {
   const targets = new Map(PROGRESS_TOPICS.map(topic => [topic, new Map(
-    (waterPools[topic] ?? (['marine', 'lake'].includes(topic) ? [] : topic === 'river' ? rivers : topic === 'mountain' ? mountains : countries)).map(target => [target.code, target]))]));
+    (extraPools[topic] ?? (['marine', 'lake', 'city'].includes(topic) ? [] : topic === 'river' ? rivers : topic === 'mountain' ? mountains : countries)).map(target => [target.code, target]))]));
   const validTarget = (topic, code) => targets.get(topic)?.has(code);
   let entries = new Map(), buckets = new Map(), rounds = [], sequence = 0;
   const answered = new WeakSet(), completed = new WeakSet();

@@ -5,14 +5,14 @@ export const REVIEW_INTERVALS = Object.freeze([1, 3, 7, 14, 30, 30, 30]);
 const DAY = 24 * 60 * 60 * 1000;
 const timestamp = value => Number.isSafeInteger(value) && value >= 0 && value <= 8640000000000000;
 
-export function createMistakes(countries, storageProvider = () => globalThis.localStorage, rivers = [], mountains = [], clock = Date.now, waterPools = {}) {
+export function createMistakes(countries, storageProvider = () => globalThis.localStorage, rivers = [], mountains = [], clock = Date.now, extraPools = {}) {
   const codes = new Set(countries.map(c => c.code));
   const riverCodes = new Set(rivers.map(r => r.code));
   const mountainCodes = new Set(mountains.map(m => m.code));
-  const waterCodes = new Map(['marine', 'lake'].map(topic => [topic, new Set((waterPools[topic] ?? []).map(q => q.code))]));
+  const extraCodes = new Map(['marine', 'lake', 'city'].map(topic => [topic, new Set((extraPools[topic] ?? []).map(q => q.code))]));
   const entries = new Map();
   const recorded = new WeakSet();
-  const validTarget = entry => entry && (waterCodes.has(entry.topic) ? waterCodes.get(entry.topic).has(entry.code) : entry.topic === 'mountain' ? mountainCodes.has(entry.code) : entry.topic === 'river' ? riverCodes.has(entry.code)
+  const validTarget = entry => entry && (extraCodes.has(entry.topic) ? extraCodes.get(entry.topic).has(entry.code) : entry.topic === 'mountain' ? mountainCodes.has(entry.code) : entry.topic === 'river' ? riverCodes.has(entry.code)
     : ['quiz', 'capitals', 'flags', 'population'].includes(entry.topic) && codes.has(entry.code));
   const valid = entry => validTarget(entry) && (entry.status === 'correction'
     ? entry.streak === 0 || entry.streak === 1

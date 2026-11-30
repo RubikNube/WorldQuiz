@@ -102,12 +102,25 @@ Wertung, automatische Fortsetzung, Rekorde, Fehlerübungen, zeitversetzte
 Wiederholungen und Tastaturauswahl funktionieren wie bei Flüssen und Bergen.
 In **Lernen** bleiben die Wasserquiz-Ebenen ausgeblendet.
 
+**Berühmte Städte finden** enthält 48 ausgewählte Städte, jeweils acht pro Region.
+Finde zum Beispiel New York, Barcelona, Kapstadt oder Sydney an ihrem violetten
+Stadtpunkt. Länder dienen als Orientierung und zählen nicht als Antwort.
+Vor dem Start und nach einer Antwort lassen sich Stadtname, Land, Koordinaten
+und ein Wikipedia-Link erkunden. Kleine, lokal gespeicherte Stadtfotos erscheinen
+beim Erkunden und nach einer Quizantwort; die Bildnachweise sind direkt verlinkt.
+Bei nahen Punkten wird der nächste Stadtpunkt
+gewählt; Zoom hilft beim Unterscheiden. Die Punkte behalten beim Zoomen ihre
+Bildschirmgröße und sind auch per Tab und Enter / Leertaste erreichbar.
+Region, Fragenanzahl, automatische Fortsetzung, Rekorde, Fehlerübungen,
+zeitversetzte Wiederholungen und Lernfortschritt funktionieren wie gewohnt.
+Die Stadtebene bleibt in **Lernen** ausgeblendet und ist offline verfügbar.
+
 **Gemischtes Quiz** kombiniert Länder, Hauptstädte, Flaggen, Einwohnerzahlen,
-Flüsse, Berge und Seen sowie weltweit auch Ozeane und Meere. Die Themen werden
-möglichst gleichmäßig verteilt: Weltweit umfassen 16 Fragen zwei Fragen pro Thema;
-in Kontinenten umfassen 14 Fragen zwei pro Thema, soweit die Pools ausreichen.
+Flüsse, Berge, Seen und Städte sowie weltweit auch Ozeane und Meere. Die Themen werden
+möglichst gleichmäßig verteilt: weltweit auf neun Themen, in Kontinenten auf
+acht Themen, soweit die Pools ausreichen.
 Jedes Land kommt pro Runde nur einmal vor, auch über verschiedene Themen hinweg;
-jeder Fluss, Berg, See und jedes Meeresziel ebenfalls. Bei kleinen Pools werden
+jeder Fluss, Berg, See, jede Stadt und jedes Meeresziel ebenfalls. Bei kleinen Pools werden
 fehlende Plätze auf die übrigen Themen verteilt. **Alle** umfasst jedes verfügbare
 Ziel einmal. Region, Fragenanzahl, automatische Fortsetzung und persönliche
 Rekorde funktionieren wie gewohnt. Fehler werden unter dem jeweiligen Thema
@@ -130,9 +143,9 @@ Neuladen beginnt von vorn. Gespeicherte Fehler bleiben erhalten.
 ## Fehler & Wiederholen
 
 **Fehler & Wiederholen** speichert falsch beantwortete Fragen aus **Länder finden**,
-**Hauptstädte zuordnen**, **Flaggenquiz**, **Einwohnerzahl**, **Flüsse finden**, **Berge finden**, **Ozeane & Meere finden**, **Seen finden**, **Gemischtes Quiz** und ihren Fehlerübungen sofort in diesem Browser. Die
+**Hauptstädte zuordnen**, **Flaggenquiz**, **Einwohnerzahl**, **Flüsse finden**, **Berge finden**, **Ozeane & Meere finden**, **Seen finden**, **Berühmte Städte finden**, **Gemischtes Quiz** und ihren Fehlerübungen sofort in diesem Browser. Die
 Themenkarte zeigt offene Fehler und fällige Wiederholungen getrennt. Länder-, Hauptstadt-, Flaggen- und Einwohnerfragen zum
-selben Land zählen getrennt. Fluss-, Berg- und Gewässerfragen werden pro Ziel gespeichert. Der Modus wird über die Modusauswahl aktiviert;
+selben Land zählen getrennt. Fluss-, Berg-, Stadt- und Gewässerfragen werden pro Ziel gespeichert. Der Modus wird über die Modusauswahl aktiviert;
 **Fehler wiederholen** übt weiterhin nur die Fehler der letzten Runde.
 
 Jede gespeicherte Frage muss zweimal hintereinander richtig beantwortet werden.
@@ -152,7 +165,7 @@ tatsächlichen richtigen Antwort berechnet, auch bei verspäteten Wiederholungen
 Die Geräteuhr bestimmt die Fälligkeit. Es gibt keine Benachrichtigungen.
 
 Eine Übungsrunde mischt weltweit bis zu zehn unterschiedliche Fragen aus allen
-acht Quizthemen. Offene Fehler ohne richtige Antwort haben Vorrang, danach folgen
+neun Quizthemen. Offene Fehler ohne richtige Antwort haben Vorrang, danach folgen
 Fehler mit einer richtigen Antwort und anschließend die ältesten fälligen
 Wiederholungen. Gleichstände und die Reihenfolge im ausgewählten Fragensatz sind
 zufällig. Region und Fragenanzahl sind in diesem Modus ausgeblendet.
@@ -211,7 +224,7 @@ Das Zurücksetzen von Rekorden und das Korrigieren von Fehlern löschen keine Le
 
 ## Persönliche Rekorde
 
-**Länder finden**, **Hauptstädte zuordnen**, **Flaggenquiz**, **Einwohnerzahl**, **Flüsse finden**, **Berge finden**, **Ozeane & Meere finden**, **Seen finden** und **Gemischtes Quiz** speichern persönliche Rekorde
+**Länder finden**, **Hauptstädte zuordnen**, **Flaggenquiz**, **Einwohnerzahl**, **Flüsse finden**, **Berge finden**, **Ozeane & Meere finden**, **Seen finden**, **Berühmte Städte finden** und **Gemischtes Quiz** speichern persönliche Rekorde
 getrennt nach Modus, Region und Fragenanzahl. Die Themenkarten und Einstellungen
 zeigen **Dein Rekord** für die aktuelle Auswahl. Das Ergebnis meldet einen ersten,
 verbesserten oder eingestellten Rekord. Nur richtige Antworten zählen; es gibt
@@ -259,10 +272,13 @@ Bildaufrufe. Die gebaute Version ist als App installierbar und nach dem ersten v
 
 Ausgangsdaten stehen unter `assets/data/`. `scripts/generate-data.py` enthält
 deutsche Namens- und Hauptstadtanpassungen, Fakten und die Kartenprojektion.
-Nach Änderungen erzeugt `npm run data:generate` die Profile und das SVG einschließlich der Flussprofile, Flussläufe, Bergmarkierungen und Gewässerflächen neu,
+Nach Änderungen erzeugt `npm run data:generate` die Profile und das SVG einschließlich der Flussprofile, Flussläufe, Bergmarkierungen, Stadtpunkte und Gewässerflächen neu,
 ohne Netzwerkzugriff oder zusätzliche Python-Pakete. Neue Flaggen können
 explizit mit `python3 scripts/download-flags.py` heruntergeladen werden;
 vorhandene Dateien werden übersprungen. Der normale Build lädt nichts herunter.
+Stadtfotos und ihre Bildnachweise werden mit `python3 scripts/fetch-city-images.py`
+heruntergeladen; `--refresh` erneuert vorhandene Dateien. Die Lizenzen stehen in
+[Bildnachweise: Städte](assets/cities/ATTRIBUTION.md). Der normale Build lädt keine Bilder herunter.
 Bergfotos und Bildnachweise werden mit `python3 scripts/fetch-mountain-images.py`
 heruntergeladen; `--refresh` erneuert vorhandene Dateien. Die zugehörigen Lizenzen
 stehen in [Bildnachweise: Berge](assets/mountains/ATTRIBUTION.md).
@@ -286,7 +302,7 @@ ab. Das WorldQuiz-Symbol öffnet die App in einem eigenen Fenster.
 Beim ersten Onlinebesuch lädt der Service Worker das gesamte veröffentlichte
 Paket herunter: Karte, alle Flaggen, Spieldateien, Quelldaten und Lizenznachweise
 (einschließlich App-Symbolen und aller Gewässerdaten). Erst **Offline verfügbar** bestätigt den
-abgeschlossenen Download. Danach funktionieren alle elf Modi und auch bisher
+abgeschlossenen Download. Danach funktionieren alle zwölf Modi und auch bisher
 ungeöffnete Länderprofile ohne Verbindung. Externe Wikipedia- und Quellenlinks
 benötigen weiterhin Internet. **Offline noch nicht verfügbar** bedeutet, dass der
 Download noch läuft, fehlgeschlagen ist oder der Browser die Offlinefunktion
@@ -349,7 +365,9 @@ vollständigen Offlinecache, Build-Versionen, Installationssteuerung, Statusanze
 fehlgeschlagene Downloads und die Cache-Isolation bei Root- und Unterverzeichnis-Hosting.
 Gewässertests prüfen die 130 Gewässerprofile, Quellen, regionalen Pools, gemischten Runden, Speicherung und die Auswahl kleiner Seen.
 Für einen Browser-Smoke-Test nach dem Build siehe `scripts/browser-smoke.mjs`.
-Der Browser-Smoke-Test prüft auch Bergfragen, Tastaturauswahl, Maus und Touch sowie regionale gemischte Runden mit sieben und weltweite Runden mit acht Themen.
+Der Browser-Smoke-Test prüft auch Berg- und Stadtfragen, Tastaturauswahl, Maus
+und Touch sowie regionale gemischte Runden mit acht und weltweite Runden mit
+neun Themen.
 Die Wiederholungstests prüfen Migration, Fälligkeit, sieben Intervalle, Abschluss und
 erneute Aufnahme nach Fehlern. Nur die Browser-Prüfungen für Wiederholungen starten:
 `node scripts/browser-smoke.mjs http://localhost:8000/ http://127.0.0.1:9223 --reviews-only`.
@@ -357,9 +375,11 @@ Für Lernfortschritt prüft er leere und gefüllte Ansichten, Filter, Rundenerge
 Übungsantworten, Neuladen, die mobile Darstellung sowie das Pausieren der Automatik.
 Nur das Flussquiz prüfen: `node scripts/browser-smoke.mjs http://localhost:8000/ http://127.0.0.1:9223 --rivers-only`.
 Nur die Gewässermodi und gemischte Runden prüfen: `node scripts/browser-smoke.mjs http://localhost:8000/ http://127.0.0.1:9223 --water-only`.
+Nur die Stadt- und gemischten Runden prüfen:
+`node scripts/browser-smoke.mjs http://localhost:8000/ http://127.0.0.1:9223 --cities-only`.
 Mit derselben dort beschriebenen Chromium-Instanz prüft
 `node scripts/browser-pwa-smoke.mjs` zusätzlich Manifest, Offline-Neustart,
-unbesuchte Flaggen, alle elf Modi, Lernfortschritt nach Offline-Neuladen und den Update-Lebenszyklus unter `/` und
+unbesuchte Flaggen, alle zwölf Modi, Lernfortschritt nach Offline-Neuladen und den Update-Lebenszyklus unter `/` und
 `/WorldQuiz/`. Der PWA-Test startet einen temporären lokalen HTTP-Server und
 benötigt keinen bereits laufenden App-Server; `dist/` bleibt unverändert.
 

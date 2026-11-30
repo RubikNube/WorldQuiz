@@ -2,6 +2,7 @@
 // chromium --headless --remote-debugging-port=9223 --user-data-dir=/tmp/worldquiz-browser about:blank
 // Then: node scripts/browser-smoke.mjs [app-url] [debugger-url]
 import assert from 'node:assert/strict';
+import { checkCityRound } from './browser-cities.mjs';
 import { checkWaterRounds } from './browser-water.mjs';
 import { checkMixedRound } from './browser-mixed.mjs';
 import { checkReviews } from './browser-reviews.mjs';
@@ -646,7 +647,20 @@ try {
   await cdp('Emulation.setDeviceMetricsOverride', { width: 1440, height: 1000, deviceScaleFactor: 1, mobile: false });
   await cdp('Page.navigate', { url: base });
   await wait(`document.querySelector('#worldMap') && document.querySelector('#mapHost').getAttribute('aria-busy')==='false'`);
-  if (process.argv.includes('--water-only')) {
+  if (process.argv.includes('--cities-only')) {
+    await cdp('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: 'reduce' }] });
+    for (const width of [1440, 320]) {
+      await cdp('Emulation.setDeviceMetricsOverride', { width, height: 1000, deviceScaleFactor: 1, mobile: width < 600 });
+      await cdp('Emulation.setTouchEmulationEnabled', { enabled: width < 600, maxTouchPoints: 2 });
+      await checkCityRound({ evaluate, click, cdp });
+      await click('[data-mode="city"]');
+      await click('#start');
+      await settleLayout();
+      await screenshot(`/tmp/worldquiz-cities-${width}.png`);
+      await checkMixedRound({ evaluate, click });
+      await checkMixedRound({ evaluate, click, region: 'Welt' });
+    }
+  } else if (process.argv.includes('--water-only')) {
     await cdp('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: 'reduce' }] });
     for (const width of [1440, 320]) {
       await cdp('Emulation.setDeviceMetricsOverride', { width, height: 1000, deviceScaleFactor: 1, mobile: width < 600 });
@@ -856,6 +870,7 @@ try {
   await checkRivers();
   for (const width of [1440, 320]) {
     await cdp('Emulation.setDeviceMetricsOverride', { width, height: 844, deviceScaleFactor: 1, mobile: width < 600 });
+    await checkCityRound({ evaluate, click, cdp });
     await checkMountainRound({ evaluate, click, cdp });
     await checkWaterRounds({ evaluate, click, cdp });
     await checkMixedRound({ evaluate, click });
@@ -865,7 +880,9 @@ try {
   assert.deepEqual(exceptions, []);
   assert.deepEqual(failures, []);
   assert.ok(requests.every(url => url.startsWith(new URL(base).origin) || url.startsWith('data:')), 'No external API or image requests');
-  if (process.argv.includes('--water-only')) {
+  if (process.argv.includes('--cities-only')) {
+    console.log('City browser checks passed: desktop/mobile, exploration, mouse, touch, keyboard, scoring, records, retries, progress and regional/worldwide mixed quizzes.');
+  } else if (process.argv.includes('--water-only')) {
     console.log('Water browser checks passed: marine/lake modes, mouse, touch, keyboard, regional/worldwide mixed quizzes, records and retries.');
   } else if (process.argv.includes('--reviews-only')) {
     console.log('Spaced review browser checks passed: desktop/mobile, due dates, corrections, graduation, filters, reload, and availability refresh.');

@@ -992,3 +992,23 @@ input:focus-visible { outline:3px solid #ffcf66; outline-offset:3px; }
 .mountain.wrong .mountain-symbol { fill:var(--bad); stroke:#fff; stroke-width:2; }
 .mountain-mode .country { pointer-events:none; cursor:default; }
 .mountain-mode .marker { display:none; }
+
+/* Marine areas sit behind land, which intercepts clicks without answering. */
+.water { outline:none; cursor:pointer; }
+.water-area { fill:#16405c; stroke:#6499b0; stroke-width:1; vector-effect:non-scaling-stroke; }
+.marine .water-area { fill:#173d57; stroke:#598297; }
+.water:hover .water-area,.water.selected .water-area { fill:#245b7a; stroke:#d1f2ff; stroke-width:2; }
+.water:focus-visible .water-area { stroke:#ffcf66; stroke-width:3; }
+.water.correct .water-area { fill:var(--good); stroke:#d2ffea; stroke-width:2; }
+.water.wrong .water-area { fill:var(--bad); stroke:#fff; stroke-width:2; }
+.lake.outside .water-area,.lake.outside .lake-dot { opacity:.55; }
+.lake-hit { fill:transparent; pointer-events:all; }
+.lake-dot { fill:#62c9f7; stroke:#16314a; stroke-width:1; vector-effect:non-scaling-stroke; pointer-events:none; }
+.lake:hover .lake-dot,.lake.selected .lake-dot { fill:#d1f2ff; }
+.lake:focus-visible .lake-dot { stroke:#ffcf66; stroke-width:3; }
+.lake.correct .lake-dot { fill:var(--good); }
+.lake.wrong .lake-dot { fill:var(--bad); }
+.marine-mode .country,.marine-mode .context { cursor:default; pointer-events:all; }
+.lake-mode .country { cursor:default; pointer-events:none; }
+.marine-mode .country:hover,.marine-mode .country.selected { fill:#2a3a63; stroke:#8090ad; stroke-width:.65; }
+.marine-mode .marker,.lake-mode .marker { display:none; }

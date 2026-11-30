@@ -2,7 +2,7 @@
   "id": "./",
   "name": "WorldQuiz",
   "short_name": "WorldQuiz",
-  "description": "Entdecke 195 Länder, ihre Flaggen und Hauptstädte – auch offline.",
+  "description": "Entdecke Länder, Flüsse, Berge, Ozeane, Meere und Seen – auch offline.",
   "lang": "de",
   "start_url": "./",
   "scope": "./",

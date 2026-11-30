@@ -82,15 +82,37 @@ Regionen, Fragenanzahl, automatische Fortsetzung, Rekorde und Fehlerübungen
 funktionieren wie bei **Flüsse finden**. Höhen werden als Näherungswerte angezeigt
 und nicht abgefragt. In **Lernen** bleiben Berge ausgeblendet.
 
+**Ozeane & Meere finden** fragt nach 100 Gewässergebieten: fünf Ozeanen, 70 Meeren sowie 25 großen Buchten und Meeresstraßen. Wähle die
+zugehörige Wasserfläche. Bei Überlappungen haben Meere Vorrang vor Ozeanen;
+kleinere Meere liegen über größeren. Die Grenzen sind vereinfachte Lernregionen.
+Kleinere Küstengewässer gehören zur jeweils hinterlegten umgebenden Meeresregion. Land und Binnengewässer sind keine Antworten. Atlantik und
+Pazifik zählen mit ihren nördlichen und südlichen Teilen jeweils als ein Ziel;
+der Pazifik ist an beiden Kartenrändern auswählbar. Ergänzt sind unter anderem der Golf von Mexiko, der Golf von Bengalen, die Philippinensee und die Sargassosee. Skagerrak und Kattegat sind getrennte Ziele; die Beltsee und der Öresund gehören hier zur Ostsee. Dieser Modus wird weltweit
+gespielt; die vorherige Region der anderen Modi bleibt erhalten.
+
+**Seen finden** enthält 30 ausgewählte Seen aus allen sechs Regionen. Klicke auf
+die Seefläche oder ihren kleinen Auswahlpunkt. Bei überlappenden Punkten wird der
+nächste See gewählt; Zoom hilft bei nah beieinanderliegenden Seen. Auch Salzseen
+wie das Kaspische Meer und zeitweise trockene Seen wie Kati Thanda–Lake Eyre sind
+enthalten. Die Karte zeigt einen festen, vereinfachten Snapshot der Umrisse.
+
+Beide Wassermodi erlauben Erkunden vor dem Start und nach einer Antwort. Die
+Informationen zeigen Name, Gewässertyp, einen kurzen Fakt und einen Wikipedia-Link.
+Wertung, automatische Fortsetzung, Rekorde, Fehlerübungen, zeitversetzte
+Wiederholungen und Tastaturauswahl funktionieren wie bei Flüssen und Bergen.
+In **Lernen** bleiben die Wasserquiz-Ebenen ausgeblendet.
+
 **Gemischtes Quiz** kombiniert Länder, Hauptstädte, Flaggen, Einwohnerzahlen,
-Flüsse und Berge. Die Themen werden möglichst gleichmäßig verteilt: Zehn Fragen enthalten
-eine oder zwei Fragen pro Thema; zwölf Fragen enthalten zwei pro Thema. Jedes Land kommt pro Runde nur einmal vor,
-auch über verschiedene Themen hinweg; jeder Fluss und jeder Berg ebenfalls. Bei kleinen Pools
-werden fehlende Plätze auf die übrigen Themen verteilt. **Alle** umfasst jedes
-Land, jeden Fluss und jeden Berg der gewählten Region einmal. Region, Fragenanzahl,
-automatische Fortsetzung und persönliche Rekorde funktionieren wie gewohnt.
-Fehler werden unter dem jeweiligen Thema gespeichert; **Fehler wiederholen**
-behält Thema und Ziel der verfehlten Fragen bei und erhält keine Rekordwertung.
+Flüsse, Berge und Seen sowie weltweit auch Ozeane und Meere. Die Themen werden
+möglichst gleichmäßig verteilt: Weltweit umfassen 16 Fragen zwei Fragen pro Thema;
+in Kontinenten umfassen 14 Fragen zwei pro Thema, soweit die Pools ausreichen.
+Jedes Land kommt pro Runde nur einmal vor, auch über verschiedene Themen hinweg;
+jeder Fluss, Berg, See und jedes Meeresziel ebenfalls. Bei kleinen Pools werden
+fehlende Plätze auf die übrigen Themen verteilt. **Alle** umfasst jedes verfügbare
+Ziel einmal. Region, Fragenanzahl, automatische Fortsetzung und persönliche
+Rekorde funktionieren wie gewohnt. Fehler werden unter dem jeweiligen Thema
+gespeichert; **Fehler wiederholen** behält Thema und Ziel der verfehlten Fragen bei
+und erhält keine Rekordwertung.
 
 **Weiter** zeigt die nächste Frage. Nach der letzten Antwort beendet
 **Ergebnis ansehen** die Runde. Das Ergebnis enthält die Fehlerübersicht;
@@ -108,9 +130,9 @@ Neuladen beginnt von vorn. Gespeicherte Fehler bleiben erhalten.
 ## Fehler & Wiederholen
 
 **Fehler & Wiederholen** speichert falsch beantwortete Fragen aus **Länder finden**,
-**Hauptstädte zuordnen**, **Flaggenquiz**, **Einwohnerzahl**, **Flüsse finden**, **Berge finden**, **Gemischtes Quiz** und ihren Fehlerübungen sofort in diesem Browser. Die
+**Hauptstädte zuordnen**, **Flaggenquiz**, **Einwohnerzahl**, **Flüsse finden**, **Berge finden**, **Ozeane & Meere finden**, **Seen finden**, **Gemischtes Quiz** und ihren Fehlerübungen sofort in diesem Browser. Die
 Themenkarte zeigt offene Fehler und fällige Wiederholungen getrennt. Länder-, Hauptstadt-, Flaggen- und Einwohnerfragen zum
-selben Land zählen getrennt. Fluss- und Bergfragen werden pro Fluss beziehungsweise Berg gespeichert. Der Modus wird über die Modusauswahl aktiviert;
+selben Land zählen getrennt. Fluss-, Berg- und Gewässerfragen werden pro Ziel gespeichert. Der Modus wird über die Modusauswahl aktiviert;
 **Fehler wiederholen** übt weiterhin nur die Fehler der letzten Runde.
 
 Jede gespeicherte Frage muss zweimal hintereinander richtig beantwortet werden.
@@ -130,7 +152,7 @@ tatsächlichen richtigen Antwort berechnet, auch bei verspäteten Wiederholungen
 Die Geräteuhr bestimmt die Fälligkeit. Es gibt keine Benachrichtigungen.
 
 Eine Übungsrunde mischt weltweit bis zu zehn unterschiedliche Fragen aus allen
-sechs Quizthemen. Offene Fehler ohne richtige Antwort haben Vorrang, danach folgen
+acht Quizthemen. Offene Fehler ohne richtige Antwort haben Vorrang, danach folgen
 Fehler mit einer richtigen Antwort und anschließend die ältesten fälligen
 Wiederholungen. Gleichstände und die Reihenfolge im ausgewählten Fragensatz sind
 zufällig. Region und Fragenanzahl sind in diesem Modus ausgeblendet.
@@ -163,7 +185,7 @@ Die Übersicht zeigt richtige Antworten insgesamt und in den letzten 100 Antwort
 die Anzahl normaler und Übungsantworten sowie die Abdeckung nach Thema und Kontinent.
 Abdeckung zählt unterschiedliche ausprobierte Fragen, nicht beherrschte Inhalte:
 Land, Hauptstadt, Flagge und Einwohnerzahl desselben Landes zählen jeweils einzeln.
-Die Kontinentzuordnung folgt dem Ziel der Frage, auch in weltweiten und gemischten Runden.
+Die Kontinentzuordnung folgt dem Ziel der Frage, auch in weltweiten und gemischten Runden. Ozeane und Meere zählen ausschließlich weltweit und nach Thema; sie erscheinen nicht in den Kontinentstatistiken.
 
 Jede erste gültige Antwort zählt sofort, einschließlich Fehlerübungen und später
 abgebrochener Runden. Weitere Kartenklicks zählen nicht. Ein Neustart erzeugt neue
@@ -189,7 +211,7 @@ Das Zurücksetzen von Rekorden und das Korrigieren von Fehlern löschen keine Le
 
 ## Persönliche Rekorde
 
-**Länder finden**, **Hauptstädte zuordnen**, **Flaggenquiz**, **Einwohnerzahl**, **Flüsse finden**, **Berge finden** und **Gemischtes Quiz** speichern persönliche Rekorde
+**Länder finden**, **Hauptstädte zuordnen**, **Flaggenquiz**, **Einwohnerzahl**, **Flüsse finden**, **Berge finden**, **Ozeane & Meere finden**, **Seen finden** und **Gemischtes Quiz** speichern persönliche Rekorde
 getrennt nach Modus, Region und Fragenanzahl. Die Themenkarten und Einstellungen
 zeigen **Dein Rekord** für die aktuelle Auswahl. Das Ergebnis meldet einen ersten,
 verbesserten oder eingestellten Rekord. Nur richtige Antworten zählen; es gibt
@@ -225,7 +247,7 @@ Rekorde erhalten und der Dialog zeigt einen Hinweis.
 
 Enthalten sind 193 UN-Mitglieder sowie Palästina und Vatikanstadt als geografische
 Darstellung des Heiligen Stuhls. Hinzu kommen Kosovo, Taiwan und Westsahara:
-Insgesamt sind 198 Länder und Gebiete im Lernen und in den vier Länderquizmodi auswählbar. Das Flussquiz besitzt einen eigenen Pool mit 38 Flüssen, das Bergquiz einen mit 40 Gipfeln.
+Insgesamt sind 198 Länder und Gebiete im Lernen und in den vier Länderquizmodi auswählbar. Das Flussquiz besitzt einen eigenen Pool mit 38 Flüssen, das Bergquiz einen mit 40 Gipfeln. Dazu kommen 100 Ozeane, Meere, Buchten und Meeresstraßen sowie 30 Seen.
 Weitere Gebiete dienen als nicht gewerteter Kartenkontext.
 Die Kontinentzuordnung ist eine feste Lernzuordnung, beschrieben
 in [Daten und Quellen](ATTRIBUTION.md).
@@ -237,7 +259,7 @@ Bildaufrufe. Die gebaute Version ist als App installierbar und nach dem ersten v
 
 Ausgangsdaten stehen unter `assets/data/`. `scripts/generate-data.py` enthält
 deutsche Namens- und Hauptstadtanpassungen, Fakten und die Kartenprojektion.
-Nach Änderungen erzeugt `npm run data:generate` die Profile und das SVG einschließlich der Flussprofile, Flussläufe und Bergmarkierungen neu,
+Nach Änderungen erzeugt `npm run data:generate` die Profile und das SVG einschließlich der Flussprofile, Flussläufe, Bergmarkierungen und Gewässerflächen neu,
 ohne Netzwerkzugriff oder zusätzliche Python-Pakete. Neue Flaggen können
 explizit mit `python3 scripts/download-flags.py` heruntergeladen werden;
 vorhandene Dateien werden übersprungen. Der normale Build lädt nichts herunter.
@@ -263,8 +285,8 @@ ab. Das WorldQuiz-Symbol öffnet die App in einem eigenen Fenster.
 
 Beim ersten Onlinebesuch lädt der Service Worker das gesamte veröffentlichte
 Paket herunter: Karte, alle Flaggen, Spieldateien, Quelldaten und Lizenznachweise
-(etwa 11 MB einschließlich App-Symbolen). Erst **Offline verfügbar** bestätigt den
-abgeschlossenen Download. Danach funktionieren alle neun Modi und auch bisher
+(einschließlich App-Symbolen und aller Gewässerdaten). Erst **Offline verfügbar** bestätigt den
+abgeschlossenen Download. Danach funktionieren alle elf Modi und auch bisher
 ungeöffnete Länderprofile ohne Verbindung. Externe Wikipedia- und Quellenlinks
 benötigen weiterhin Internet. **Offline noch nicht verfügbar** bedeutet, dass der
 Download noch läuft, fehlgeschlagen ist oder der Browser die Offlinefunktion
@@ -325,17 +347,19 @@ Themen- und Regionsfilter, Abdeckung, begrenzte Verlaufsspeicherung und Speicher
 Die PWA-Tests prüfen Manifest, PNG-Abmessungen,
 vollständigen Offlinecache, Build-Versionen, Installationssteuerung, Statusanzeigen,
 fehlgeschlagene Downloads und die Cache-Isolation bei Root- und Unterverzeichnis-Hosting.
+Gewässertests prüfen die 130 Gewässerprofile, Quellen, regionalen Pools, gemischten Runden, Speicherung und die Auswahl kleiner Seen.
 Für einen Browser-Smoke-Test nach dem Build siehe `scripts/browser-smoke.mjs`.
-Der Browser-Smoke-Test prüft auch Bergfragen, Tastaturauswahl, Maus und Touch sowie gemischte Runden mit sechs Themen.
+Der Browser-Smoke-Test prüft auch Bergfragen, Tastaturauswahl, Maus und Touch sowie regionale gemischte Runden mit sieben und weltweite Runden mit acht Themen.
 Die Wiederholungstests prüfen Migration, Fälligkeit, sieben Intervalle, Abschluss und
 erneute Aufnahme nach Fehlern. Nur die Browser-Prüfungen für Wiederholungen starten:
 `node scripts/browser-smoke.mjs http://localhost:8000/ http://127.0.0.1:9223 --reviews-only`.
 Für Lernfortschritt prüft er leere und gefüllte Ansichten, Filter, Rundenergebnisse,
 Übungsantworten, Neuladen, die mobile Darstellung sowie das Pausieren der Automatik.
 Nur das Flussquiz prüfen: `node scripts/browser-smoke.mjs http://localhost:8000/ http://127.0.0.1:9223 --rivers-only`.
+Nur die Gewässermodi und gemischte Runden prüfen: `node scripts/browser-smoke.mjs http://localhost:8000/ http://127.0.0.1:9223 --water-only`.
 Mit derselben dort beschriebenen Chromium-Instanz prüft
 `node scripts/browser-pwa-smoke.mjs` zusätzlich Manifest, Offline-Neustart,
-unbesuchte Flaggen, alle neun Modi, Lernfortschritt nach Offline-Neuladen und den Update-Lebenszyklus unter `/` und
+unbesuchte Flaggen, alle elf Modi, Lernfortschritt nach Offline-Neuladen und den Update-Lebenszyklus unter `/` und
 `/WorldQuiz/`. Der PWA-Test startet einen temporären lokalen HTTP-Server und
 benötigt keinen bereits laufenden App-Server; `dist/` bleibt unverändert.
 

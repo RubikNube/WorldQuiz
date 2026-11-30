@@ -1,13 +1,13 @@
 import { CONTINENTS, currentQuestion, questionTopic } from './game.js';
 
-export const PROGRESS_TOPICS = ['quiz', 'capitals', 'flags', 'population', 'river', 'mountain'];
+export const PROGRESS_TOPICS = ['quiz', 'capitals', 'flags', 'population', 'river', 'mountain', 'marine', 'lake'];
 const KEY = 'worldQuizProgress';
 const integer = n => Number.isSafeInteger(n) && n >= 0;
 const timestamp = n => integer(n) && n <= 8640000000000000;
 
-export function createProgress(countries, storageProvider = () => globalThis.localStorage, rivers = [], mountains = [], clock = Date.now) {
+export function createProgress(countries, storageProvider = () => globalThis.localStorage, rivers = [], mountains = [], clock = Date.now, waterPools = {}) {
   const targets = new Map(PROGRESS_TOPICS.map(topic => [topic, new Map(
-    (topic === 'river' ? rivers : topic === 'mountain' ? mountains : countries).map(target => [target.code, target]))]));
+    (waterPools[topic] ?? (['marine', 'lake'].includes(topic) ? [] : topic === 'river' ? rivers : topic === 'mountain' ? mountains : countries)).map(target => [target.code, target]))]));
   const validTarget = (topic, code) => targets.get(topic)?.has(code);
   let entries = new Map(), buckets = new Map(), rounds = [], sequence = 0;
   const answered = new WeakSet(), completed = new WeakSet();
@@ -21,7 +21,7 @@ export function createProgress(countries, storageProvider = () => globalThis.loc
     && r.topics.every(topic => PROGRESS_TOPICS.includes(topic));
   const newest = (a, b) => b.sequence - a.sequence;
   function addEvent(event) {
-    const key = `${targets.get(event.topic).get(event.code).continent}:${event.topic}`;
+    const key = `${targets.get(event.topic).get(event.code).continent ?? 'Welt'}:${event.topic}`;
     buckets.set(key, [event, ...(buckets.get(key) ?? [])].sort(newest).slice(0, 100));
   }
   try {

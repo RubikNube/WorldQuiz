@@ -6,9 +6,10 @@ import { eligibleCountries, allowedCounts, createGame, createMixedGame, createCo
 import { createMapZoom } from './map-zoom.js';
 import { nearestRiver } from './rivers.js';
 import { nearestMountain } from './mountains.js';
+import { nearestLake } from './water.js';
 
 const $ = id => document.getElementById(id);
-const names = { learn: 'Lernen', quiz: 'Länder finden', capitals: 'Hauptstädte zuordnen', flags: 'Flaggenquiz', population: 'Einwohnerzahl', river: 'Flüsse finden', mountain: 'Berge finden', mixed: 'Gemischtes Quiz', correction: 'Fehler & Wiederholen' };
+const names = { learn: 'Lernen', quiz: 'Länder finden', capitals: 'Hauptstädte zuordnen', flags: 'Flaggenquiz', population: 'Einwohnerzahl', river: 'Flüsse finden', mountain: 'Berge finden', marine: 'Ozeane & Meere finden', lake: 'Seen finden', mixed: 'Gemischtes Quiz', correction: 'Fehler & Wiederholen' };
 const regionBounds = {
   Afrika: { x: 465, y: 155, width: 315, height: 310 },
   Asien: { x: 650, y: 25, width: 525, height: 355 },
@@ -17,7 +18,7 @@ const regionBounds = {
   Südamerika: { x: 260, y: 275, width: 265, height: 275 },
   Ozeanien: { x: 860, y: 285, width: 325, height: 220 },
 };
-let countries, rivers, mountains, byCode, validCodes, riverCodes, mountainCodes, zoom, svg;
+let countries, rivers, mountains, marine, lakes, waterPools, byCode, validCodes, riverCodes, mountainCodes, zoom, svg;
 let mode = 'learn', game = null, selectedCode = null;
 let advanceTimer = null;
 let savedMistakes;
@@ -117,13 +118,18 @@ function closeInfo() {
   renderMap();
 }
 
+function effectiveRegion(topic = mode) {
+  return ['marine', 'correction'].includes(topic) ? 'Welt' : $('continent').value;
+}
+
 function questionPool(topic, region) {
-  return eligibleCountries(topic === 'mixed' ? [...countries, ...rivers, ...mountains] : topic === 'mountain' ? mountains : topic === 'river' ? rivers : countries, region);
+  if (topic === 'marine') return marine;
+  return eligibleCountries(topic === 'mixed' ? [...countries, ...rivers, ...mountains, ...marine, ...lakes] : topic === 'lake' ? lakes : topic === 'mountain' ? mountains : topic === 'river' ? rivers : countries, region);
 }
 
 function updateCounts() {
   const pool = questionPool(mode, $('continent').value);
-  const noun = mode === 'mixed' ? 'Ziele' : mode === 'mountain' ? 'Berge' : mode === 'river' ? 'Flüsse' : 'Länder';
+  const noun = mode === 'mixed' ? 'Ziele' : mode === 'marine' ? 'Ozeane und Meere' : mode === 'lake' ? 'Seen' : mode === 'mountain' ? 'Berge' : mode === 'river' ? 'Flüsse' : 'Länder';
   const previous = Number($('count').value) || 10;
   const options = allowedCounts(pool.length);
   $('count').replaceChildren(...options.map(n => new Option(n === pool.length ? `Alle ${n} ${noun}` : `${n} Fragen`, n)));
@@ -132,16 +138,17 @@ function updateCounts() {
 }
 
 function renderRecords() {
-  const region = $('continent').value;
+  const region = effectiveRegion();
   const count = Number($('count').value);
   for (const label of document.querySelectorAll('[data-mode-best]')) {
     const topic = label.dataset.modeBest;
-    const options = allowedCounts(questionPool(topic, region).length);
+    const topicRegion = effectiveRegion(topic);
+    const options = allowedCounts(questionPool(topic, topicRegion).length);
     const topicCount = options.includes(count) ? count : options.includes(10) ? 10 : options[0];
-    const best = highscores.getBest(topic, region, topicCount);
-    label.textContent = `${best === null ? 'Dein Rekord: noch keiner' : `Dein Rekord: ${best}/${topicCount}`} · ${region} · ${topicCount} Fragen`;
+    const best = highscores.getBest(topic, topicRegion, topicCount);
+    label.textContent = `${best === null ? 'Dein Rekord: noch keiner' : `Dein Rekord: ${best}/${topicCount}`} · ${topicRegion} · ${topicCount} Fragen`;
   }
-  $('highscores').hidden = !['quiz', 'capitals', 'flags', 'population', 'river', 'mountain', 'mixed'].includes(mode);
+  $('highscores').hidden = !['quiz', 'capitals', 'flags', 'population', 'river', 'mountain', 'marine', 'lake', 'mixed'].includes(mode);
   const best = highscores.getBest(mode, region, count);
   $('personalBest').textContent = `${best === null ? 'Dein Rekord: noch keiner' : `Dein Rekord: ${best}/${count}`} · ${region} · ${count} Fragen`;
   $('highscoreStorage').textContent = highscores.persistent
@@ -177,7 +184,7 @@ function setupRecordReset() {
   }
   $('resetRecords').addEventListener('click', () => {
     if ((game && !game.finished) || !highscores.hasRecords) return;
-    resetTarget = { mode, region: $('continent').value, count: Number($('count').value) };
+    resetTarget = { mode, region: effectiveRegion(), count: Number($('count').value) };
     const selected = highscores.getBest(resetTarget.mode, resetTarget.region, resetTarget.count) !== null;
     $('resetSelectedLabel').textContent = `Diesen Rekord: ${names[mode]}, ${resetTarget.region}, ${resetTarget.count} Fragen`;
     $('resetSelectedRecord').disabled = !selected;
@@ -216,7 +223,7 @@ function setupRecordReset() {
 }
 
 function focusRegion() {
-  const region = mode === 'correction' ? 'Welt' : $('continent').value;
+  const region = effectiveRegion();
   $('mapTitleFull').textContent = region === 'Welt' ? 'Die ganze Welt' : region;
   $('mapTitleCompact').textContent = region;
   if (region === 'Welt') zoom.reset();
@@ -241,21 +248,26 @@ function renderMap() {
   const response = game && !game.finished ? game.answers[game.index] : null;
   const riverView = isRiverView();
   const mountainView = isMountainView();
-  const featureView = riverView || mountainView;
+  const waterView = waterTopic();
+  const featureView = riverView || mountainView || Boolean(waterView);
+  for (const topic of ['marine', 'lake']) {
+    svg.classList.toggle(`${topic}-mode`, waterView === topic);
+    svg.querySelector(`#${topic}Layer`).toggleAttribute('hidden', waterView !== topic);
+  }
   svg.classList.toggle('river-mode', riverView);
   svg.classList.toggle('mountain-mode', mountainView);
   svg.querySelector('#riversLayer').toggleAttribute('hidden', !riverView);
   svg.querySelector('#mountainsLayer').toggleAttribute('hidden', !mountainView);
   document.querySelector('.mapLegend').hidden = featureView;
-  document.querySelector('.mapBadge').textContent = mountainView ? `${mountains.length} Berge` : riverView ? `${rivers.length} Flüsse` : '198 Länder';
-  svg.setAttribute('aria-label', mountainView ? 'Interaktive Weltkarte mit Bergen' : riverView ? 'Interaktive Weltkarte mit Flüssen' : 'Interaktive Weltkarte mit Ländern');
+  document.querySelector('.mapBadge').textContent = waterView === 'marine' ? `${marine.length} Ozeane & Meere` : waterView === 'lake' ? `${lakes.length} Seen` : mountainView ? `${mountains.length} Berge` : riverView ? `${rivers.length} Flüsse` : '198 Länder';
+  svg.setAttribute('aria-label', waterView ? `Interaktive Weltkarte mit ${waterView === 'marine' ? 'Ozeanen und Meeren' : 'Seen'}` : mountainView ? 'Interaktive Weltkarte mit Bergen' : riverView ? 'Interaktive Weltkarte mit Flüssen' : 'Interaktive Weltkarte mit Ländern');
   const highlightedCode = !response && questionTopic(game) === 'population'
     ? currentQuestion(game)?.code : selectedCode;
   svg.querySelectorAll('[data-country]').forEach(el => {
     const code = el.dataset.country;
     const correct = response?.target === code;
     const wrong = response && !response.correct && response.selected === code;
-    el.classList.toggle('outside', mode !== 'correction' && $('continent').value !== 'Welt' && byCode.get(code).continent !== $('continent').value);
+    el.classList.toggle('outside', effectiveRegion() !== 'Welt' && byCode.get(code).continent !== effectiveRegion());
     el.classList.toggle('selected', highlightedCode === code && !correct && !wrong);
     el.classList.toggle('correct', Boolean(correct));
     el.classList.toggle('wrong', Boolean(wrong));
@@ -264,19 +276,28 @@ function renderMap() {
     if (featureView) el.setAttribute('aria-disabled', 'true');
     else el.removeAttribute('aria-disabled');
   });
-  svg.querySelectorAll('[data-river], [data-mountain]').forEach(el => {
-    const code = el.dataset.mountain ?? el.dataset.river;
-    const visible = el.dataset.mountain ? mountainView : riverView;
+  svg.querySelectorAll('[data-river], [data-mountain], [data-marine], [data-lake]').forEach(el => {
+    const code = el.dataset.marine ?? el.dataset.lake ?? el.dataset.mountain ?? el.dataset.river;
+    const visible = el.dataset.marine ? waterView === 'marine' : el.dataset.lake ? waterView === 'lake' : el.dataset.mountain ? mountainView : riverView;
     const correct = response?.target === code;
     const wrong = response && !response.correct && response.selected === code;
     el.classList.toggle('selected', selectedCode === code && !correct && !wrong);
     el.classList.toggle('correct', Boolean(correct));
     el.classList.toggle('wrong', Boolean(wrong));
-    el.classList.toggle('outside', mode !== 'correction' && $('continent').value !== 'Welt' && byCode.get(code).continent !== $('continent').value);
+    el.classList.toggle('outside', effectiveRegion() !== 'Welt' && byCode.get(code).continent !== effectiveRegion());
     el.setAttribute('tabindex', visible ? '0' : '-1');
     el.setAttribute('aria-hidden', String(!visible));
     el.setAttribute('aria-pressed', String(selectedCode === code));
   });
+}
+
+function waterTopic() {
+  const topic = game && !game.finished ? questionTopic(game) : mode;
+  if (['marine', 'lake'].includes(topic)) return topic;
+  if (['mixed', 'correction'].includes(mode) && (!game || game.finished)) {
+    return ['marine', 'lake'].find(t => selectedCode?.startsWith(`${t}-`)) ?? null;
+  }
+  return null;
 }
 
 function isRiverView() {
@@ -292,6 +313,7 @@ function isMountainView() {
 function showCountry(code, reveal = false, { scrollToMap = false } = {}) {
   const c = byCode.get(code);
   if (!c) return;
+  if (code.startsWith('marine-') || code.startsWith('lake-')) return showFeatureInfo(c, code.split('-')[0], reveal, { scrollToMap });
   if (riverCodes.has(code)) return showRiver(c, reveal, { scrollToMap });
   if (mountainCodes.has(code)) return showFeatureInfo(c, 'mountain', reveal, { scrollToMap });
   showMountainPhoto();
@@ -346,20 +368,21 @@ function showMountainPhoto(mountain, scrollToMap = false) {
 
 function showFeatureInfo(feature, topic, reveal = false, { scrollToMap = false } = {}) {
   const mountain = topic === 'mountain';
+  const water = ['marine', 'lake'].includes(topic);
   selectedCode = feature.code;
   $('countryInfo').hidden = false;
   showMountainPhoto(mountain ? feature : null, scrollToMap);
   $('countryInfo').classList.add('riverInfo');
   $('countryDetails').hidden = true;
-  $('riverDetails').hidden = mountain;
+  $('riverDetails').hidden = mountain || water;
   $('mountainDetails').hidden = !mountain;
   $('flag').parentElement.hidden = true;
-  $('closeInfo').setAttribute('aria-label', mountain ? 'Berginformationen schließen' : 'Flussinformationen schließen');
+  $('closeInfo').setAttribute('aria-label', water ? 'Gewässerinformationen schließen' : mountain ? 'Berginformationen schließen' : 'Flussinformationen schließen');
   $('countryName').textContent = feature.name;
-  $('countryContinent').textContent = feature.continent;
+  $('countryContinent').textContent = water ? `${({ ocean: 'Ozean', sea: 'Meer', gulf: 'Golf', bay: 'Bucht', strait: 'Meeresstraße', lake: 'See' })[feature.kind]} · ${feature.continent ?? 'Welt'}` : feature.continent;
   if (mountain) $('mountainElevation').textContent = `ca. ${number.format(feature.elevationM)} m`;
-  else $('riverLength').textContent = `ca. ${number.format(feature.lengthKm)} km`;
-  $('fact').textContent = mountain
+  else if (!water) $('riverLength').textContent = `ca. ${number.format(feature.lengthKm)} km`;
+  $('fact').textContent = water ? `${feature.fact} ${topic === 'marine' ? 'Die Grenzen sind vereinfachte Lernregionen. Überlappende Meere haben Vorrang vor Ozeanen.' : 'Die Karte zeigt vereinfachte Umrisse; Wasserstände können sich ändern.'}` : mountain
     ? `${feature.elevationNote ? `${feature.elevationNote} ` : ''}Höhenangaben sind Näherungswerte. Die Markierung zeigt die Lage des Gipfels. Vergrößere die Karte bei nah beieinanderliegenden Bergen.`
     : `${feature.lengthNote ? `${feature.lengthNote} ` : ''}Längenangaben sind Näherungswerte. Die Karte zeigt einen vereinfachten Verlauf.`;
   $('wikipedia').href = feature.wikipediaUrl;
@@ -388,9 +411,9 @@ function renderQuestion() {
   document.body.classList.toggle('populationQuestion', Boolean(active && questionTopic(game) === 'population'));
   if (!active) {
     $('questionTopic').textContent = mode === 'learn' ? 'DIE WELT ENTDECKEN' : names[mode].toLocaleUpperCase('de-DE');
-    $('question').textContent = mode === 'learn' ? 'Welches Land interessiert dich?' : game?.finished ? 'Weiter auf Entdeckungsreise' : mode === 'mountain' ? 'Welche Berge kennst du?' : mode === 'river' ? 'Welche Flüsse kennst du?' : 'Bereit für eine Weltreise?';
+    $('question').textContent = mode === 'learn' ? 'Welches Land interessiert dich?' : game?.finished ? 'Weiter auf Entdeckungsreise' : mode === 'marine' ? 'Welche Ozeane und Meere kennst du?' : mode === 'lake' ? 'Welche Seen kennst du?' : mode === 'mountain' ? 'Welche Berge kennst du?' : mode === 'river' ? 'Welche Flüsse kennst du?' : 'Bereit für eine Weltreise?';
     if (mode === 'correction' && !game?.finished) $('question').textContent = practiceAvailable() ? 'Bereit, Fehler zu korrigieren und Gelerntes zu wiederholen?' : `Für jetzt alles geschafft! ${nextReview()}`;
-    $('instructions').textContent = mode === 'mountain' ? 'Klicke auf einen Berg, um seinen Namen und seine ungefähre Höhe zu erfahren. Vergrößere die Karte bei nahen Gipfeln.' : mode === 'river' ? 'Klicke auf einen Fluss, um seinen Namen und seine ungefähre Länge zu erfahren.' : 'Klicke auf ein Land oder einen kleinen Länderpunkt, um mehr zu erfahren.';
+    $('instructions').textContent = mode === 'marine' ? 'Erkunde die Wasserflächen. Meere haben bei Überlappungen Vorrang vor Ozeanen. Vergrößere die Karte bei kleinen Meeresgebieten. Die Grenzen sind vereinfacht.' : mode === 'lake' ? 'Klicke auf eine Seefläche oder einen kleinen Seepunkt. Vergrößere die Karte bei nahen Seen.' : mode === 'mountain' ? 'Klicke auf einen Berg, um seinen Namen und seine ungefähre Höhe zu erfahren. Vergrößere die Karte bei nahen Gipfeln.' : mode === 'river' ? 'Klicke auf einen Fluss, um seinen Namen und seine ungefähre Länge zu erfahren.' : 'Klicke auf ein Land oder einen kleinen Länderpunkt, um mehr zu erfahren.';
     return;
   }
   const c = currentQuestion(game);
@@ -436,7 +459,7 @@ function renderQuestion() {
   } else $('question').replaceChildren(prefix, strong, '?');
   $('instructions').textContent = topic === 'population'
     ? 'Wähle die ungefähre Einwohnerzahl. Die Schätzung bezieht sich auf das angegebene Jahr.'
-    : topic === 'mountain' ? 'Wähle den gesuchten Berg auf der Karte. Vergrößere die Karte bei nahen Gipfeln.' : topic === 'river' ? 'Wähle den gesuchten Fluss auf der Karte.' : 'Wähle das gesuchte Land auf der Karte.';
+    : topic === 'marine' ? 'Wähle die gesuchte Wasserfläche. Meere haben bei Überlappungen Vorrang vor Ozeanen. Vergrößere die Karte bei kleinen Meeresgebieten.' : topic === 'lake' ? 'Wähle die gesuchte Seefläche oder ihren Seepunkt. Vergrößere die Karte bei nahen Seen.' : topic === 'mountain' ? 'Wähle den gesuchten Berg auf der Karte. Vergrößere die Karte bei nahen Gipfeln.' : topic === 'river' ? 'Wähle den gesuchten Fluss auf der Karte.' : 'Wähle das gesuchte Land auf der Karte.';
   $('questionCount').textContent = `Frage ${game.index + 1}/${game.questions.length}`;
   $('points').textContent = `${score(game)} Punkte`;
   $('progress').max = game.questions.length;
@@ -509,12 +532,12 @@ function startRound(practiceGame = null) {
   if (references && !references.length) { refreshReviews(); return; }
   cancelAdvance();
   launch();
-  game = mode === 'correction' ? createCorrectionGame(countries, references, Math.random, rivers, mountains)
+  game = mode === 'correction' ? createCorrectionGame(countries, references, Math.random, rivers, mountains, waterPools)
     : practiceGame || (mode === 'mixed'
-      ? createMixedGame(eligibleCountries(countries, $('continent').value), eligibleCountries(rivers, $('continent').value), Number($('count').value), Math.random, eligibleCountries(mountains, $('continent').value))
+      ? createMixedGame(eligibleCountries(countries, $('continent').value), eligibleCountries(rivers, $('continent').value), Number($('count').value), Math.random, eligibleCountries(mountains, $('continent').value), { marine: $('continent').value === 'Welt' ? marine : [], lake: eligibleCountries(lakes, $('continent').value) })
       : createGame(questionPool(mode, $('continent').value), Number($('count').value), Math.random, false, mode));
   game.mode = mode;
-  game.region = mode === 'correction' ? 'Welt' : $('continent').value;
+  game.region = effectiveRegion();
   roundRecord = null;
   closeInfo();
   focusRegion();
@@ -535,7 +558,7 @@ function chooseMode(nextMode) {
     el.setAttribute('aria-pressed', String(el.dataset.mode === mode));
   });
   $('countField').hidden = mode === 'learn' || mode === 'correction';
-  $('regionField').hidden = mode === 'correction';
+  $('regionField').hidden = ['correction', 'marine'].includes(mode);
   $('autoLabel').hidden = mode === 'learn';
   $('start').textContent = mode === 'learn' ? 'Karte erkunden' : mode === 'correction' ? 'Übung starten' : 'Quiz starten';
   closeInfo();
@@ -546,13 +569,20 @@ function chooseMode(nextMode) {
 }
 
 function selectCountry(code) {
-  if (isRiverView() || isMountainView()) return;
+  if (isRiverView() || isMountainView() || waterTopic()) return;
   if (questionTopic(game) === 'population') {
     if (game.answers[game.index]) showCountry(code);
     return;
   }
   const submitted = answer(game, code, validCodes);
   if (submitted) handleAnswer();
+  else showCountry(code);
+}
+
+function selectWater(code) {
+  const topic = waterTopic();
+  if (!topic || !waterPools[topic].some(q => q.code === code)) return;
+  if (answer(game, code, new Set(waterPools[topic].map(q => q.code)))) handleAnswer();
   else showCountry(code);
 }
 
@@ -629,18 +659,21 @@ function refreshReviews() {
 }
 
 async function initialize() {
-  const responses = await Promise.all([fetch('assets/data/countries.json'), fetch('world.svg'), fetch('assets/data/rivers.json'), fetch('assets/data/mountains.json')]);
+  const responses = await Promise.all([fetch('assets/data/countries.json'), fetch('world.svg'), fetch('assets/data/rivers.json'), fetch('assets/data/mountains.json'), fetch('assets/data/marine.json'), fetch('assets/data/lake.json')]);
   if (responses.some(r => !r.ok)) throw new Error('Lokale Kartendaten konnten nicht geladen werden.');
   countries = await responses[0].json();
   rivers = await responses[2].json();
   riverCodes = new Set(rivers.map(r => r.code));
   mountains = await responses[3].json();
   mountainCodes = new Set(mountains.map(m => m.code));
-  highscores = createHighscores(countries, undefined, rivers, mountains);
-  savedMistakes = createMistakes(countries, undefined, rivers, mountains);
+  marine = await responses[4].json();
+  lakes = await responses[5].json();
+  waterPools = { marine, lake: lakes };
+  highscores = createHighscores(countries, undefined, rivers, mountains, waterPools);
+  savedMistakes = createMistakes(countries, undefined, rivers, mountains, Date.now, waterPools);
   setupRecordReset();
-  byCode = new Map([...countries, ...rivers, ...mountains].map(c => [c.code, c]));
-  learningProgress = createProgress(countries, undefined, rivers, mountains);
+  byCode = new Map([...countries, ...rivers, ...mountains, ...marine, ...lakes].map(c => [c.code, c]));
+  learningProgress = createProgress(countries, undefined, rivers, mountains, Date.now, waterPools);
   setupProgressView({ progress: learningProgress, savedMistakes, targets: byCode, names, cancelAdvance,
     isActive: () => Boolean(game && !game.finished), chooseCorrection: () => chooseMode('correction') });
   validCodes = new Set(countries.map(c => c.code));
@@ -657,6 +690,8 @@ async function initialize() {
   svg.addEventListener('viewchange', ({ detail }) => {
     const rect = svg.getBoundingClientRect();
     const unit = detail.width / Math.max(rect.width, 1);
+    svg.querySelectorAll('.lake-hit').forEach(el => el.setAttribute('r', 12 * unit));
+    svg.querySelectorAll('.lake-dot').forEach(el => el.setAttribute('r', 3.5 * unit));
     svg.querySelectorAll('.marker-hit').forEach(el => el.setAttribute('r', 12 * unit));
     svg.querySelectorAll('.marker-dot').forEach(el => el.setAttribute('r', 3.5 * unit));
     svg.querySelectorAll('.mountain-hit').forEach(el => el.setAttribute('r', 12 * unit));
@@ -664,6 +699,12 @@ async function initialize() {
   });
   zoom = createMapZoom({ svg, host: $('mapHost'), zoomIn: $('zoomIn'), zoomOut: $('zoomOut'), resetButton: $('resetMap'), percentage: $('zoomPercentage') });
   $('mapHost').addEventListener('click', event => {
+    const water = event.target.closest('[data-marine], [data-lake]');
+    if (water) {
+      const target = event.detail && event.target.classList.contains('lake-hit') ? nearestLake(svg, event.clientX, event.clientY, water) : water;
+      selectWater(target.dataset.marine ?? target.dataset.lake);
+      return;
+    }
     const mountain = event.target.closest('[data-mountain]');
     if (mountain) {
       if (isMountainView()) selectMountain(event.detail ? nearestMountain(svg, event.clientX, event.clientY, mountain).dataset.mountain : mountain.dataset.mountain);
@@ -678,7 +719,7 @@ async function initialize() {
     if (feature) selectCountry(feature.dataset.country);
   });
   $('mapHost').addEventListener('keydown', event => {
-    const feature = event.target.closest('[data-country], [data-river], [data-mountain]');
+    const feature = event.target.closest('[data-country], [data-river], [data-mountain], [data-marine], [data-lake]');
     if (feature && (event.key === 'Enter' || event.key === ' ')) {
       event.preventDefault();
       feature.dispatchEvent(new MouseEvent('click', { bubbles: true }));

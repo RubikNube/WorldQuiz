@@ -2,6 +2,7 @@
 // Usage: node scripts/browser-pwa-smoke.mjs [debugger-url]
 // Serves dist on a temporary localhost port; never changes the published bundle.
 import assert from 'node:assert/strict';
+import { checkWaterRounds } from './browser-water.mjs';
 import { checkMixedRound } from './browser-mixed.mjs';
 import { checkMountainRound } from './browser-mountains.mjs';
 import { createServer } from 'node:http';
@@ -182,7 +183,9 @@ try {
     assert.equal(await evaluate(`document.querySelector('#progress').value`), 1);
     assert.equal(await evaluate(`!document.querySelector('#riverDetails').hidden && document.querySelector('#worldMap').classList.contains('river-mode')`), true);
     await checkMountainRound({ evaluate, click });
+    await checkWaterRounds({ evaluate, click });
     await checkMixedRound({ evaluate, click });
+    await checkMixedRound({ evaluate, click, region: 'Welt' });
     await click('#openProgress');
     const progressMetrics = await evaluate(`document.querySelector('#progressMetrics').textContent`);
     const progressRounds = await evaluate(`document.querySelector('#progressRounds').textContent`);

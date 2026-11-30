@@ -3,22 +3,28 @@ import { CONTINENTS, eligibleCountries, allowedCounts, score } from "./game.js";
 const STORAGE_KEY = "worldQuizHighscores";
 
 // Each topic's data determines its valid round sizes for each region.
-export function createHighscores(countries, storageProvider = () => globalThis.localStorage, rivers = [], mountains = []) {
+export function createHighscores(countries, storageProvider = () => globalThis.localStorage, rivers = [], mountains = [], waterPools = {}) {
   const counts = new Map(['Welt', ...CONTINENTS].map(region =>
     [region, allowedCounts(eligibleCountries(countries, region).length)]));
   const riverCounts = new Map(['Welt', ...CONTINENTS].map(region =>
     [region, allowedCounts(eligibleCountries(rivers, region).length).filter(n => n > 0)]));
   const mountainCounts = new Map(['Welt', ...CONTINENTS].map(region =>
     [region, allowedCounts(eligibleCountries(mountains, region).length).filter(n => n > 0)]));
+  const legacyMarineCounts = [20, 99].filter(n => n <= (waterPools.marine?.length ?? 0));
+  const waterCounts = Object.fromEntries(['marine', 'lake'].map(topic => [topic, new Map(['Welt', ...CONTINENTS].map(region =>
+    [region, [...new Set([...allowedCounts(eligibleCountries(waterPools[topic] ?? [], region).length),
+      ...(topic === 'marine' && region === 'Welt' ? legacyMarineCounts : [])])].filter(n => n > 0)]))]));
   const mixedCounts = new Map(['Welt', ...CONTINENTS].map(region => {
     const previousTotal = eligibleCountries(countries, region).length + eligibleCountries(rivers, region).length;
     // Retain records for the former "Alle" size when loading or resetting storage.
     return [region, [...new Set([...allowedCounts(previousTotal),
-      ...allowedCounts(previousTotal + eligibleCountries(mountains, region).length)])].filter(n => n > 0)];
+      ...allowedCounts(previousTotal + eligibleCountries(mountains, region).length),
+      ...(region === 'Welt' ? legacyMarineCounts.flatMap(n => allowedCounts(previousTotal + eligibleCountries(mountains, region).length + eligibleCountries(waterPools.lake ?? [], region).length + n)) : []),
+      ...allowedCounts(previousTotal + eligibleCountries(mountains, region).length + eligibleCountries(Object.values(waterPools).flat(), region).length)])].filter(n => n > 0)];
   }));
   function validRecord(mode, region, count, points) {
-    return ['quiz', 'capitals', 'flags', 'population', 'river', 'mountain', 'mixed'].includes(mode)
-      && (mode === 'mixed' ? mixedCounts : mode === 'mountain' ? mountainCounts : mode === 'river' ? riverCounts : counts).get(region)?.includes(count)
+    return ['quiz', 'capitals', 'flags', 'population', 'river', 'mountain', 'marine', 'lake', 'mixed'].includes(mode)
+      && (waterCounts[mode] ?? (mode === 'mixed' ? mixedCounts : mode === 'mountain' ? mountainCounts : mode === 'river' ? riverCounts : counts)).get(region)?.includes(count)
       && Number.isInteger(points) && points >= 0 && points <= count;
   }
   const records = new Map();

@@ -141,3 +141,49 @@ als frei nutzbare Public-Domain-Dateien bereit. Die Dateien wurden unverändert
 
 Die Anwendung ruft beim Spielen keine externen Daten- oder Bilddienste auf.
 Nur bewusst geöffnete Quellen- und Wikipedia-Links benötigen Internetzugriff.
+
+## Ozeane, Meere und Seen (Public Domain)
+
+100 Meeresziele (fünf Ozeane, 70 Meere, 21 Buchten und vier Meeresstraßen) und 30 Seen aus
+[Natural Earth Marine Areas, 1:10m](https://www.naturalearthdata.com/downloads/10m-physical-vectors/10m-physical-labels/)
+(veröffentlichte Layer-Version 5.1.0) und
+[Natural Earth Lakes, 1:10m](https://www.naturalearthdata.com/downloads/10m-physical-vectors/10m-lakes/)
+(veröffentlichte Layer-Version 5.0.0), abgerufen am 30. November 2026 aus dem
+[natural-earth-vector-Repository](https://github.com/nvkelso/natural-earth-vector/tree/master/geojson).
+Die verwendeten Geometrien sind Public Domain.
+
+Die ausgewählten Originalfeatures bleiben in `assets/data/marine-source.geojson`
+und `assets/data/lake-source.geojson` auf Feature-Ebene unverändert. Die Snapshots
+enthalten Download-URLs, Abrufdatum, veröffentlichte Layer-Versionen und SHA-256
+jedes vollständigen Downloads. Die SHA-256 identifiziert den tatsächlich benutzten
+Stand des `master`-Downloads; dieser kann von der veröffentlichten Version abweichen.
+Die Kataloge referenzieren die stabilen `ne_id`-Kennungen. Einzelne Regionen wie das Great Barrier Reef haben mehrere Originalfeatures mit derselben Kennung; alle werden erhalten. Im Meereskatalog bezeichnet `sourceFeatureIds` die eigentliche Quizregion, `coverageFeatureIds` zusätzlich zugeordnete kleinere Küstengewässer. Diese feste Lernzuordnung schließt die zuvor fehlenden Regionen; getrennte SVG-Pfade bilden ihre Vereinigung und vermeiden durch Überlappungen entstehende Löcher. Der Kaspische See stammt
+aus dem Marine-Layer, wird aber ausschließlich als See abgefragt und Asien zugeordnet.
+Die Kontinentzuordnung der Seen ist eine feste Lernzuordnung.
+
+Nord- und Südatlantik sowie Nord- und Südpazifik werden jeweils als ein Ziel
+gruppiert. Die beiden Teile des Lake Eyre, beide hinterlegten Teile des Toten
+Meeres und des Lake Te Anau gehören jeweils zu einem Ziel. Deutsche Namen,
+kurze redaktionelle Fakten und weiterführende Links stehen in den Katalogen.
+Gewässerflächen sind generalisierte Snapshots; Wasserstände und saisonale
+Ausdehnungen können abweichen. Für Lake Eyre wird das Seebecken gezeigt.
+
+`scripts/water_data.py` erzeugt die Profile, projiziert die Polygone mit derselben
+Equal-Earth-Projektion wie die Länder und erhält Inseln und getrennte Teile.
+Lange Begrenzungskanten werden vor der Projektion interpoliert; nur die polare
+Abschlusskante darf über beide Kartenränder verlaufen. Marine Flächen liegen
+hinter Land, Meere über Ozeanen und kleinere Meere über größeren. Grenzen der
+Marine Areas sind ungefähre Lernregionen, keine Navigations- oder Hoheitsgrenzen.
+
+Die Natural-Earth-Einträge für Scotiasee, Drakestraße und Luzonstraße enthalten
+nur kleine Küstenfragmente und sind deshalb keine eigenständigen Quizziele.
+Ihre Originalfeatures bleiben als ergänzender Kontext beim Südlichen beziehungsweise
+Pazifischen Ozean erhalten. Finnischer Meerbusen, Sankt-Lorenz-Golf und Golf von
+Tonkin besitzen eigene nutzbare Flächen und sind eigenständige Quizziele.
+
+Skagerrak wird als eigenständiges Meeresziel geführt, obwohl das Originalfeature
+(`ne_id` 1159117723) als „fjord“ klassifiziert ist. Die unbenannte Beltsee-Region
+(`ne_id` 1159120631) gehört zur Ostsee und nicht zum Kattegat. Diese Lernzuordnung
+trennt die dänischen Meerengen südlich des Kattegats von dessen eigentlicher
+Fläche; Öresund bleibt ebenfalls bei der Ostsee. Als geografische Referenz dient
+[SMHI, Kattegatt – havet i väster](https://www.smhi.se/download/18.18f5a56618fc9f08e8329f08/1717801165122/Oceanografi_18%20Kattegatt%20-%20havet%20i%20v%C3%A4ster..pdf).

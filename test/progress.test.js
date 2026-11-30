@@ -50,7 +50,7 @@ test('empty summary includes full coverage pools and no historical migration', (
 
 test('each first answer counts immediately once, across six topics, without requiring completion', () => {
   const db = storage(), progress = tracker(db);
-  for (const topic of PROGRESS_TOPICS) {
+  for (const topic of PROGRESS_TOPICS.filter(t => !['marine', 'lake'].includes(t))) {
     const g = game(topic, topic === 'river' ? rivers : topic === 'mountain' ? mountains : countries);
     assert.equal(progress.recordAnswer(g), false);
     assert.equal(submit(g, false), true);
@@ -91,7 +91,7 @@ test('mixed and correction answers use target continent and underlying topic, an
   assert.equal(finish(mixed, progress), true);
   assert.equal(progress.recordCompletedRound(mixed), false);
   assert.equal(progress.getSummary({ region: 'Europa' }).attempts + progress.getSummary({ region: 'Asien' }).attempts, 8);
-  for (const topic of PROGRESS_TOPICS) assert.ok(progress.getSummary({ topic }).attempts > 0);
+  for (const topic of PROGRESS_TOPICS.filter(t => !['marine', 'lake'].includes(t))) assert.ok(progress.getSummary({ topic }).attempts > 0);
   assert.equal(progress.getRecentRounds({ region: 'Europa' }).length, 0, 'round region is the selected region');
   assert.equal(progress.getRecentRounds({ topic: 'river' })[0].total, 8, 'mixed history retains full score');
   const correction = createCorrectionGame(countries, [{ topic: 'population', code: 'JPN' }, { topic: 'river', code: 'river-rhine' }], () => .5, rivers, mountains);

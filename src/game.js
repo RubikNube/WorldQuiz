@@ -81,7 +81,7 @@ export function currentQuestion(game) {
 }
 
 export function questionTopic(game, question = currentQuestion(game)) {
-  return ['correction', 'mixed'].includes(game?.mode) ? question?.topic : game?.mode;
+  return ['correction', 'mixed', 'sprint'].includes(game?.mode) ? question?.topic : game?.mode;
 }
 
 export function createCorrectionGame(countries, references, random = Math.random, rivers = [], mountains = [], extraPools = {}) {
@@ -105,7 +105,7 @@ export function createCorrectionGame(countries, references, random = Math.random
 }
 
 export function answer(game, code, validCodes) {
-  if (!game || game.finished || questionTopic(game) === 'population'
+  if (!game || game.finished || (game.canAnswer && !game.canAnswer()) || questionTopic(game) === 'population'
     || game.answers.length > game.index || !validCodes.has(code)) return false;
   const target = currentQuestion(game);
   // A valid code from the other map layer must never submit an answer.
@@ -113,18 +113,20 @@ export function answer(game, code, validCodes) {
   const topic = questionTopic(game);
   if (entityTopic !== (['river', 'mountain', 'marine', 'lake', 'city'].includes(topic) ? topic : 'country')) return false;
   game.answers.push({ target: target.code, selected: code, correct: code === target.code,
-    ...(['correction', 'mixed'].includes(game.mode) ? { topic: target.topic } : {}) });
+    ...(['correction', 'mixed', 'sprint'].includes(game.mode) ? { topic: target.topic } : {}) });
+  game.onAnswer?.(game.answers.at(-1));
   return true;
 }
 
 export function answerPopulation(game, selectedPopulation) {
-  if (!game || game.finished || questionTopic(game) !== 'population'
+  if (!game || game.finished || (game.canAnswer && !game.canAnswer()) || questionTopic(game) !== 'population'
     || game.answers.length > game.index) return false;
   const target = currentQuestion(game);
   if (!target.populationOptions.includes(selectedPopulation)) return false;
   game.answers.push({ target: target.code, selectedPopulation,
     correct: selectedPopulation === roundedPopulation(target.population),
-    ...(['correction', 'mixed'].includes(game.mode) ? { topic: target.topic } : {}) });
+    ...(['correction', 'mixed', 'sprint'].includes(game.mode) ? { topic: target.topic } : {}) });
+  game.onAnswer?.(game.answers.at(-1));
   return true;
 }
 

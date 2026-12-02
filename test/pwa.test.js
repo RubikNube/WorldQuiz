@@ -37,7 +37,7 @@ test("precache contains the entire bundle and changes only when its inputs chang
   const first = await buildOfflineWorker(directory);
   const second = await buildOfflineWorker(directory);
   assert.deepEqual(second, first);
-  for (const path of ["index.html", "world.svg", "game.js", "pwa.js", "app.js", "highscores.js", "mistakes.js", "map-zoom.js", "manifest.webmanifest", "LICENSE",
+  for (const path of ["index.html", "world.svg", "game.js", "sprint.js", "pwa.js", "app.js", "highscores.js", "mistakes.js", "map-zoom.js", "manifest.webmanifest", "LICENSE",
     "assets/flags/de.svg", "assets/data/countries.json", "assets/data/countries-source.json",
     "assets/data/world-source.geojson", "assets/data/ODbL.txt", "ATTRIBUTION.md", "rivers.js",
     "assets/data/rivers.json", "assets/data/rivers-catalog.json", "assets/data/rivers-source.geojson",

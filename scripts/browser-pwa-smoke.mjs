@@ -188,6 +188,12 @@ try {
     await checkWaterRounds({ evaluate, click });
     await checkMixedRound({ evaluate, click });
     await checkMixedRound({ evaluate, click, region: 'Welt' });
+    await click('[data-mode="sprint"]');
+    await click('#start');
+    assert.match(await evaluate(`document.querySelector('#sprintTime').textContent`), /Start in/);
+    await wait(`document.querySelector('#sprintTime').textContent.includes(' s')`);
+    assert.equal(await evaluate(`document.querySelector('#sprintStats').hidden`), false);
+    await click('[data-mode="mixed"]');
     await click('#openProgress');
     const progressMetrics = await evaluate(`document.querySelector('#progressMetrics').textContent`);
     const progressRounds = await evaluate(`document.querySelector('#progressRounds').textContent`);

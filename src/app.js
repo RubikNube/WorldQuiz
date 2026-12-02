@@ -1,3 +1,4 @@
+import { createSprint, createSprintRecords, sprintRecordLabel } from './sprint.js';
 import { createMistakes } from './mistakes.js';
 import { createProgress } from './progress.js';
 import { setupProgressView } from './progress-view.js';
@@ -10,7 +11,7 @@ import { nearestCity } from './cities.js';
 import { nearestLake } from './water.js';
 
 const $ = id => document.getElementById(id);
-const names = { learn: 'Lernen', quiz: 'Länder finden', capitals: 'Hauptstädte zuordnen', flags: 'Flaggenquiz', population: 'Einwohnerzahl', river: 'Flüsse finden', mountain: 'Berge finden', marine: 'Ozeane & Meere finden', lake: 'Seen finden', city: 'Berühmte Städte finden', mixed: 'Gemischtes Quiz', correction: 'Fehler & Wiederholen' };
+const names = { learn: 'Lernen', quiz: 'Länder finden', capitals: 'Hauptstädte zuordnen', flags: 'Flaggenquiz', population: 'Einwohnerzahl', river: 'Flüsse finden', mountain: 'Berge finden', marine: 'Ozeane & Meere finden', lake: 'Seen finden', city: 'Berühmte Städte finden', mixed: 'Gemischtes Quiz', sprint: '90-Sekunden-Sprint', correction: 'Fehler & Wiederholen' };
 const regionBounds = {
   Afrika: { x: 465, y: 155, width: 315, height: 310 },
   Asien: { x: 650, y: 25, width: 525, height: 355 },
@@ -21,7 +22,7 @@ const regionBounds = {
 };
 let countries, rivers, mountains, marine, lakes, cities, extraPools, byCode, validCodes, riverCodes, mountainCodes, cityCodes, zoom, svg;
 let mode = 'learn', game = null, selectedCode = null;
-let advanceTimer = null;
+let advanceTimer = null, sprintTimer = null, sprintRecords;
 let savedMistakes;
 let learningProgress;
 let highscores, roundRecord = null, resetTarget = null;
@@ -126,12 +127,12 @@ function effectiveRegion(topic = mode) {
 
 function questionPool(topic, region) {
   if (topic === 'marine') return marine;
-  return eligibleCountries(topic === 'mixed' ? [...countries, ...rivers, ...mountains, ...marine, ...lakes, ...cities] : topic === 'city' ? cities : topic === 'lake' ? lakes : topic === 'mountain' ? mountains : topic === 'river' ? rivers : countries, region);
+  return eligibleCountries(['mixed', 'sprint'].includes(topic) ? [...countries, ...rivers, ...mountains, ...marine, ...lakes, ...cities] : topic === 'city' ? cities : topic === 'lake' ? lakes : topic === 'mountain' ? mountains : topic === 'river' ? rivers : countries, region);
 }
 
 function updateCounts() {
   const pool = questionPool(mode, $('continent').value);
-  const noun = mode === 'city' ? 'Städte' : mode === 'mixed' ? 'Ziele' : mode === 'marine' ? 'Ozeane und Meere' : mode === 'lake' ? 'Seen' : mode === 'mountain' ? 'Berge' : mode === 'river' ? 'Flüsse' : 'Länder';
+  const noun = mode === 'city' ? 'Städte' : ['mixed', 'sprint'].includes(mode) ? 'Ziele' : mode === 'marine' ? 'Ozeane und Meere' : mode === 'lake' ? 'Seen' : mode === 'mountain' ? 'Berge' : mode === 'river' ? 'Flüsse' : 'Länder';
   const previous = Number($('count').value) || 10;
   const options = allowedCounts(pool.length);
   $('count').replaceChildren(...options.map(n => new Option(n === pool.length ? `Alle ${n} ${noun}` : `${n} Fragen`, n)));
@@ -147,17 +148,26 @@ function renderRecords() {
     const topicRegion = effectiveRegion(topic);
     const options = allowedCounts(questionPool(topic, topicRegion).length);
     const topicCount = options.includes(count) ? count : options.includes(10) ? 10 : options[0];
+    if (topic === 'sprint') {
+      const best = sprintRecords.getRecord(topicRegion);
+      label.textContent = `${best === null ? 'Dein Rekord: noch keiner' : `Dein Rekord: ${sprintRecordLabel(best)}`} · ${topicRegion} · 90 Sekunden`;
+      continue;
+    }
     const best = highscores.getBest(topic, topicRegion, topicCount);
     label.textContent = `${best === null ? 'Dein Rekord: noch keiner' : `Dein Rekord: ${best}/${topicCount}`} · ${topicRegion} · ${topicCount} Fragen`;
   }
-  $('highscores').hidden = !['quiz', 'capitals', 'flags', 'population', 'river', 'mountain', 'marine', 'lake', 'city', 'mixed'].includes(mode);
+  $('highscores').hidden = !['quiz', 'capitals', 'flags', 'population', 'river', 'mountain', 'marine', 'lake', 'city', 'mixed', 'sprint'].includes(mode);
   const best = highscores.getBest(mode, region, count);
   $('personalBest').textContent = `${best === null ? 'Dein Rekord: noch keiner' : `Dein Rekord: ${best}/${count}`} · ${region} · ${count} Fragen`;
-  $('highscoreStorage').textContent = highscores.persistent
+  if (mode === 'sprint') {
+    const best = sprintRecords.getRecord(region);
+    $('personalBest').textContent = `${best === null ? 'Dein Rekord: noch keiner' : `Dein Rekord: ${sprintRecordLabel(best)}`} · ${region} · 90 Sekunden`;
+  }
+  $('highscoreStorage').textContent = (mode === 'sprint' ? sprintRecords.persistent : highscores.persistent)
     ? 'Rekorde werden nur in diesem Browser gespeichert.'
     : 'Rekorde bleiben für diese Sitzung erhalten; dauerhaftes Speichern ist nicht verfügbar.';
   const active = Boolean(game && !game.finished);
-  $('resetRecords').disabled = active || !highscores.hasRecords;
+  $('resetRecords').disabled = active || !(highscores.hasRecords || sprintRecords.hasRecords);
   $('resetRecordsHint').hidden = !active;
 }
 
@@ -171,7 +181,7 @@ function renderMistakes() {
   $('start').disabled = correction && !practiceAvailable();
   $('newRound').disabled = correction && !practiceAvailable();
   $('restart').disabled = correction && !practiceAvailable();
-  $('newRound').textContent = correction ? 'Neue Übungsrunde' : 'Neue Runde';
+  $('newRound').textContent = correction ? 'Neue Übungsrunde' : mode === 'sprint' ? 'Erneut spielen' : 'Neue Runde';
   $('restart').textContent = correction ? 'Übung neu starten' : 'Neu starten';
   $('correctionProgress').textContent = game && !game.finished && game.answers[game.index]
     ? game.correctionMessage ?? '' : '';
@@ -182,13 +192,13 @@ function setupRecordReset() {
   function describeReset() {
     $('resetRecordsDescription').textContent = $('resetAllRecords').checked
       ? 'Alle Rekorde für alle Modi, Regionen und Fragenanzahlen in diesem Browser werden gelöscht.'
-      : `Nur der Rekord für ${names[resetTarget.mode]}, ${resetTarget.region}, ${resetTarget.count} Fragen wird gelöscht.`;
+      : `Nur der Rekord für ${names[resetTarget.mode]}, ${resetTarget.region}, ${resetTarget.mode === 'sprint' ? '90 Sekunden' : `${resetTarget.count} Fragen`} wird gelöscht.`;
   }
   $('resetRecords').addEventListener('click', () => {
-    if ((game && !game.finished) || !highscores.hasRecords) return;
+    if ((game && !game.finished) || !(highscores.hasRecords || sprintRecords.hasRecords)) return;
     resetTarget = { mode, region: effectiveRegion(), count: Number($('count').value) };
-    const selected = highscores.getBest(resetTarget.mode, resetTarget.region, resetTarget.count) !== null;
-    $('resetSelectedLabel').textContent = `Diesen Rekord: ${names[mode]}, ${resetTarget.region}, ${resetTarget.count} Fragen`;
+    const selected = (mode === 'sprint' ? sprintRecords.getBest(resetTarget.region) : highscores.getBest(resetTarget.mode, resetTarget.region, resetTarget.count)) !== null;
+    $('resetSelectedLabel').textContent = `Diesen Rekord: ${names[mode]}, ${resetTarget.region}, ${resetTarget.mode === 'sprint' ? '90 Sekunden' : `${resetTarget.count} Fragen`}`;
     $('resetSelectedRecord').disabled = !selected;
     $('resetSelectedRecord').checked = selected;
     $('resetAllRecords').checked = !selected;
@@ -209,12 +219,12 @@ function setupRecordReset() {
     event.preventDefault();
     if (!resetTarget || !$('resetRecordsDialog').open) return;
     const all = $('resetAllRecords').checked;
-    const success = all ? highscores.resetAll() : highscores.resetRecord(resetTarget.mode, resetTarget.region, resetTarget.count);
+    const success = all ? sprintRecords.resetAll(() => highscores.resetAll()) : resetTarget.mode === 'sprint' ? sprintRecords.reset(resetTarget.region) : highscores.resetRecord(resetTarget.mode, resetTarget.region, resetTarget.count);
     if (!success) {
       $('resetRecordsError').textContent = 'Die Rekorde konnten nicht zurückgesetzt werden. Bitte versuche es erneut.';
       return;
     }
-    if (all || (game?.mode === resetTarget.mode && game?.region === resetTarget.region && game?.questions.length === resetTarget.count)) {
+    if (all || (game?.mode === resetTarget.mode && game?.region === resetTarget.region && (game?.mode === 'sprint' || game?.questions.length === resetTarget.count))) {
       roundRecord = null;
       $('highscoreResult').textContent = '';
     }
@@ -299,7 +309,7 @@ function renderMap() {
 function waterTopic() {
   const topic = game && !game.finished ? questionTopic(game) : mode;
   if (['marine', 'lake'].includes(topic)) return topic;
-  if (['mixed', 'correction'].includes(mode) && (!game || game.finished)) {
+  if (['mixed', 'correction', 'sprint'].includes(mode) && (!game || game.finished)) {
     return ['marine', 'lake'].find(t => selectedCode?.startsWith(`${t}-`)) ?? null;
   }
   return null;
@@ -307,20 +317,21 @@ function waterTopic() {
 
 function isRiverView() {
   return (game && !game.finished ? questionTopic(game) : mode) === 'river'
-    || (['correction', 'mixed'].includes(mode) && (!game || game.finished) && selectedCode?.startsWith('river-'));
+    || (['correction', 'mixed', 'sprint'].includes(mode) && (!game || game.finished) && selectedCode?.startsWith('river-'));
 }
 
 function isMountainView() {
   return (game && !game.finished ? questionTopic(game) : mode) === 'mountain'
-    || (['correction', 'mixed'].includes(mode) && (!game || game.finished) && selectedCode?.startsWith('mountain-'));
+    || (['correction', 'mixed', 'sprint'].includes(mode) && (!game || game.finished) && selectedCode?.startsWith('mountain-'));
 }
 
 function isCityView() {
   return (game && !game.finished ? questionTopic(game) : mode) === 'city'
-    || (['correction', 'mixed'].includes(mode) && (!game || game.finished) && selectedCode?.startsWith('city-'));
+    || (['correction', 'mixed', 'sprint'].includes(mode) && (!game || game.finished) && selectedCode?.startsWith('city-'));
 }
 
 function showCountry(code, reveal = false, { scrollToMap = false } = {}) {
+  if (game?.mode === 'sprint' && !game.finished) return;
   const c = byCode.get(code);
   if (!c) return;
   if (code.startsWith('marine-') || code.startsWith('lake-')) return showFeatureInfo(c, code.split('-')[0], reveal, { scrollToMap });
@@ -358,6 +369,7 @@ function showCountry(code, reveal = false, { scrollToMap = false } = {}) {
 }
 
 function showRiver(river, reveal = false, { scrollToMap = false } = {}) {
+  if (game?.mode === 'sprint' && !game.finished) return;
   showFeatureInfo(river, 'river', reveal, { scrollToMap });
 }
 
@@ -404,6 +416,7 @@ function showCityPhoto(city, scrollToMap = false) {
 }
 
 function showFeatureInfo(feature, topic, reveal = false, { scrollToMap = false } = {}) {
+  if (game?.mode === 'sprint' && !game.finished) return;
   const mountain = topic === 'mountain';
   const city = topic === 'city';
   const water = ['marine', 'lake'].includes(topic);
@@ -443,7 +456,8 @@ function renderQuestion() {
   renderMistakes();
   const active = game && !game.finished;
   document.body.classList.toggle('quizActive', Boolean(active));
-  $('quizStats').hidden = !active;
+  $('quizStats').hidden = !active || mode === 'sprint';
+  $('sprintStats').hidden = !active || mode !== 'sprint';
   $('restart').hidden = !active;
   $('results').hidden = !game?.finished;
   $('feedback').textContent = '';
@@ -457,13 +471,19 @@ function renderQuestion() {
     $('questionTopic').textContent = mode === 'learn' ? 'DIE WELT ENTDECKEN' : names[mode].toLocaleUpperCase('de-DE');
     $('question').textContent = mode === 'learn' ? 'Welches Land interessiert dich?' : game?.finished ? 'Weiter auf Entdeckungsreise' : mode === 'city' ? 'Welche berühmten Städte kennst du?' : mode === 'marine' ? 'Welche Ozeane und Meere kennst du?' : mode === 'lake' ? 'Welche Seen kennst du?' : mode === 'mountain' ? 'Welche Berge kennst du?' : mode === 'river' ? 'Welche Flüsse kennst du?' : 'Bereit für eine Weltreise?';
     if (mode === 'correction' && !game?.finished) $('question').textContent = practiceAvailable() ? 'Bereit, Fehler zu korrigieren und Gelerntes zu wiederholen?' : `Für jetzt alles geschafft! ${nextReview()}`;
-    $('instructions').textContent = mode === 'city' ? 'Klicke auf einen Stadtpunkt, um Name, Land und Lage zu entdecken. Vergrößere die Karte bei nahen Städten.' : mode === 'marine' ? 'Erkunde die Wasserflächen. Meere haben bei Überlappungen Vorrang vor Ozeanen. Vergrößere die Karte bei kleinen Meeresgebieten. Die Grenzen sind vereinfacht.' : mode === 'lake' ? 'Klicke auf eine Seefläche oder einen kleinen Seepunkt. Vergrößere die Karte bei nahen Seen.' : mode === 'mountain' ? 'Klicke auf einen Berg, um seinen Namen und seine ungefähre Höhe zu erfahren. Vergrößere die Karte bei nahen Gipfeln.' : mode === 'river' ? 'Klicke auf einen Fluss, um seinen Namen und seine ungefähre Länge zu erfahren.' : 'Klicke auf ein Land oder einen kleinen Länderpunkt, um mehr zu erfahren.';
+    $('instructions').textContent = mode === 'sprint' ? '90 Sekunden, gemischte Fragen. Treffer: 100 Punkte plus Serienbonus, Fehler: −50 Punkte. Starte den Sprint und schlage deinen Rekord.' : mode === 'city' ? 'Klicke auf einen Stadtpunkt, um Name, Land und Lage zu entdecken. Vergrößere die Karte bei nahen Städten.' : mode === 'marine' ? 'Erkunde die Wasserflächen. Meere haben bei Überlappungen Vorrang vor Ozeanen. Vergrößere die Karte bei kleinen Meeresgebieten. Die Grenzen sind vereinfacht.' : mode === 'lake' ? 'Klicke auf eine Seefläche oder einen kleinen Seepunkt. Vergrößere die Karte bei nahen Seen.' : mode === 'mountain' ? 'Klicke auf einen Berg, um seinen Namen und seine ungefähre Höhe zu erfahren. Vergrößere die Karte bei nahen Gipfeln.' : mode === 'river' ? 'Klicke auf einen Fluss, um seinen Namen und seine ungefähre Länge zu erfahren.' : 'Klicke auf ein Land oder einen kleinen Länderpunkt, um mehr zu erfahren.';
+    return;
+  }
+  if (game.mode === 'sprint' && game.phase === 'countdown') {
+    $('questionTopic').textContent = '90-SEKUNDEN-SPRINT';
+    $('question').textContent = 'Gleich geht’s los …';
+    $('instructions').textContent = '100 Punkte je Treffer, bis zu 100 Serienbonus. Fehler: −50 Punkte und Serie zurückgesetzt.';
     return;
   }
   const c = currentQuestion(game);
   const topic = questionTopic(game);
   $('questionTopic').classList.toggle('practiceTopic', game.practice);
-  $('questionTopic').textContent = game.practice ? `${mode === 'correction' ? 'FEHLER & WIEDERHOLEN' : 'FEHLER ÜBEN'} · ${names[topic].toLocaleUpperCase('de-DE')} · OHNE WERTUNG` : mode === 'mixed' ? `GEMISCHTES QUIZ · ${names[topic].toLocaleUpperCase('de-DE')}` : names[mode].toLocaleUpperCase('de-DE');
+  $('questionTopic').textContent = game.practice ? `${mode === 'correction' ? 'FEHLER & WIEDERHOLEN' : 'FEHLER ÜBEN'} · ${names[topic].toLocaleUpperCase('de-DE')} · OHNE WERTUNG` : ['mixed', 'sprint'].includes(mode) ? `${mode === 'sprint' ? 'SPRINT' : 'GEMISCHTES QUIZ'} · ${names[topic].toLocaleUpperCase('de-DE')}` : names[mode].toLocaleUpperCase('de-DE');
   const strong = document.createElement('strong');
   strong.textContent = topic === 'capitals' ? c.capitals.join(' · ') : c.name;
   const prefix = document.createElement('span');
@@ -517,7 +537,7 @@ function renderQuestion() {
       ? `${response.correct ? 'Richtig!' : `Deine Antwort: ${populationLabel(response.selectedPopulation)}.`} ${c.name}: ${populationLabel(roundedPopulation(c.population))} Einwohner (${c.populationYear}).`
       : response.correct ? `Richtig! Das ist ${c.name}.` : `Deine Antwort: ${byCode.get(response.selected).name}. Richtige Antwort: ${c.name}.`;
     if (topic === 'capitals') $('feedback').textContent += ` Hauptstadt / Regierungssitz: ${c.capitals.join(' · ')}.`;
-    $('next').hidden = false;
+    $('next').hidden = game.mode === 'sprint';
     $('next').textContent = game.index === game.questions.length - 1 ? 'Ergebnis ansehen' : 'Weiter';
   }
 }
@@ -530,7 +550,7 @@ function renderCorrectionSummary() {
 function renderResults() {
   const correction = game.mode === 'correction';
   renderCorrectionSummary();
-  $('highscoreResult').textContent = highscoreMessage(roundRecord);
+  $('highscoreResult').textContent = game.mode === 'sprint' ? `${roundRecord?.improved ? 'Neuer Rekord' : 'Dein Rekord'}: ${sprintRecordLabel(roundRecord?.record ?? { points: game.points, correct: score(game), wrong: mistakes(game).length })}` : highscoreMessage(roundRecord);
   const wrong = mistakes(game);
   $('resultTitle').textContent = `${score(game)} von ${game.questions.length} richtig`;
   $('resultMessage').textContent = game.practice ? 'Übungsrunde abgeschlossen. Jeder Versuch hilft dir beim Lernen.' : 'Gut entdeckt! Erkunde die Karte weiter oder starte eine neue Runde.';
@@ -558,9 +578,16 @@ function renderResults() {
     return li;
   }));
   $('retry').hidden = correction || !wrong.length;
-  $('retry').textContent = `Fehler wiederholen (${wrong.length})`;
+  const retryCount = game.mode === 'sprint' ? Math.min(10, new Set(wrong.map(a => `${a.topic}:${a.target}`)).size) : wrong.length;
+  $('retry').textContent = `Fehler wiederholen (${retryCount})`;
   $('perfect').hidden = Boolean(wrong.length);
   $('perfect').textContent = correction ? 'In dieser Runde alles richtig!' : 'Alles richtig!';
+  if (game.mode === 'sprint') {
+    $('resultTitle').textContent = `${game.points} Punkte`;
+    $('resultMessage').textContent = `${score(game)} von ${game.answers.length} richtig · Genauigkeit: ${game.answers.length ? Math.round(score(game) / game.answers.length * 100) : 0} % · Längste Serie: ${game.longestStreak}`;
+    $('perfect').hidden = !game.answers.length || Boolean(wrong.length);
+    $('newRound').textContent = 'Erneut spielen';
+  }
   if (game.practice && !correction && !wrong.length) $('resultMessage').textContent = 'Alle Fehler geschafft!';
 }
 
@@ -573,10 +600,11 @@ function launch() {
 
 function startRound(practiceGame = null) {
   const references = mode === 'correction' ? savedMistakes.selectQuestions() : null;
-  if (references && !references.length) { refreshReviews(); return; }
+  if (!practiceGame && references && !references.length) { refreshReviews(); return; }
+  stopSprint();
   cancelAdvance();
   launch();
-  game = mode === 'correction' ? createCorrectionGame(countries, references, Math.random, rivers, mountains, extraPools)
+  game = mode === 'sprint' ? createSprint(eligibleCountries(countries, effectiveRegion()), eligibleCountries(rivers, effectiveRegion()), eligibleCountries(mountains, effectiveRegion()), { marine: effectiveRegion() === 'Welt' ? marine : [], lake: eligibleCountries(lakes, effectiveRegion()), city: eligibleCountries(cities, effectiveRegion()) }) : mode === 'correction' ? practiceGame || createCorrectionGame(countries, references, Math.random, rivers, mountains, extraPools)
     : practiceGame || (mode === 'mixed'
       ? createMixedGame(eligibleCountries(countries, $('continent').value), eligibleCountries(rivers, $('continent').value), Number($('count').value), Math.random, eligibleCountries(mountains, $('continent').value), { marine: $('continent').value === 'Welt' ? marine : [], lake: eligibleCountries(lakes, $('continent').value), city: eligibleCountries(cities, $('continent').value) })
       : createGame(questionPool(mode, $('continent').value), Number($('count').value), Math.random, false, mode));
@@ -588,12 +616,17 @@ function startRound(practiceGame = null) {
   renderQuestion();
   renderMap();
   revealMap({ forQuestion: true });
+  if (mode === 'sprint') {
+    updateSprint();
+    sprintTimer = window.setInterval(updateSprint, 50);
+  }
 }
 
 function chooseMode(nextMode) {
   $('modeDialog').close();
   if (mode === nextMode) return;
   cancelAdvance();
+  stopSprint();
   mode = nextMode;
   game = null;
   $('modeName').textContent = names[mode];
@@ -601,10 +634,10 @@ function chooseMode(nextMode) {
     el.classList.toggle('selected', el.dataset.mode === mode);
     el.setAttribute('aria-pressed', String(el.dataset.mode === mode));
   });
-  $('countField').hidden = mode === 'learn' || mode === 'correction';
+  $('countField').hidden = ['learn', 'correction', 'sprint'].includes(mode);
   $('regionField').hidden = ['correction', 'marine'].includes(mode);
-  $('autoLabel').hidden = mode === 'learn';
-  $('start').textContent = mode === 'learn' ? 'Karte erkunden' : mode === 'correction' ? 'Übung starten' : 'Quiz starten';
+  $('autoLabel').hidden = ['learn', 'sprint'].includes(mode);
+  $('start').textContent = mode === 'learn' ? 'Karte erkunden' : mode === 'correction' ? 'Übung starten' : mode === 'sprint' ? 'Sprint starten' : 'Quiz starten';
   closeInfo();
   updateCounts();
   focusRegion();
@@ -665,6 +698,11 @@ function handleAnswer() {
     if (progress?.transition === 'graduated') game.graduatedCount++;
   }
   renderQuestion();
+  if (game.mode === 'sprint') {
+    renderMap();
+    updateSprint();
+    return;
+  }
   if (population) {
     selectedCode = currentQuestion(game).code;
     renderMap();
@@ -681,6 +719,7 @@ function cancelAdvance() {
 }
 
 function advanceQuestion() {
+  if (game?.mode === 'sprint') return;
   cancelAdvance();
   if (!nextQuestion(game)) return;
   if (game.finished) {
@@ -697,6 +736,39 @@ function advanceQuestion() {
   } else {
     $('questionBar').focus({ preventScroll: true });
     revealMap({ forQuestion: true });
+  }
+}
+
+function stopSprint() {
+  window.clearInterval(sprintTimer);
+  sprintTimer = null;
+}
+
+function updateSprint() {
+  if (game?.mode !== 'sprint') return;
+  const phase = game.phase, index = game.index;
+  game.tick();
+  $('sprintTime').textContent = game.phase === 'countdown' ? `Start in ${game.remaining()}` : `${game.remaining()} s`;
+  $('sprintPoints').textContent = `${game.points} Punkte`;
+  $('sprintStreak').textContent = `Serie: ${game.streak}`;
+  if (game.finished) {
+    if (sprintTimer === null) return;
+    stopSprint();
+    roundRecord = sprintRecords.record(game);
+    learningProgress.recordCompletedRound(game);
+    closeInfo();
+    renderQuestion();
+    renderResults();
+    $('results').scrollIntoView({ block: 'nearest' });
+    $('newRound').focus({ preventScroll: true });
+  } else if (phase !== game.phase || index !== game.index) {
+    closeInfo();
+    renderQuestion();
+    renderMap();
+    if (game.phase === 'playing') {
+      $('questionBar').focus({ preventScroll: true });
+      revealMap({ forQuestion: true });
+    }
   }
 }
 
@@ -721,6 +793,7 @@ async function initialize() {
   cities = await responses[6].json();
   cityCodes = new Set(cities.map(c => c.code));
   extraPools = { marine, lake: lakes, city: cities };
+  sprintRecords = createSprintRecords();
   highscores = createHighscores(countries, undefined, rivers, mountains, extraPools);
   savedMistakes = createMistakes(countries, undefined, rivers, mountains, Date.now, extraPools);
   setupRecordReset();
@@ -802,13 +875,20 @@ async function initialize() {
   });
   $('restart').addEventListener('click', () => startRound(mode !== 'correction' && game.practice ? createGame(game.questions, game.questions.length, Math.random, true, mode) : null));
   $('newRound').addEventListener('click', () => startRound());
-  $('retry').addEventListener('click', () => { const practice = retryGame(game); if (practice) startRound(practice); });
+  $('retry').addEventListener('click', () => {
+    if (game.mode === 'sprint') {
+      const refs = [...new Map(mistakes(game).map(a => [`${a.topic}:${a.target}`, { topic: a.topic, code: a.target }])).values()].slice(0, 10);
+      chooseMode('correction');
+      startRound(createCorrectionGame(countries, refs, Math.random, rivers, mountains, extraPools));
+      return;
+    }
+    const practice = retryGame(game); if (practice) startRound(practice); });
   $('next').addEventListener('click', advanceQuestion);
   $('autoNext').addEventListener('change', () => {
     if (!$('autoNext').checked) cancelAdvance();
   });
   $('questionBar').tabIndex = -1;
-  $('continent').addEventListener('change', () => { cancelAdvance(); game = null; closeInfo(); updateCounts(); focusRegion(); renderQuestion(); renderMap(); });
+  $('continent').addEventListener('change', () => { stopSprint(); cancelAdvance(); game = null; closeInfo(); updateCounts(); focusRegion(); renderQuestion(); renderMap(); });
   $('count').addEventListener('change', () => {
     cancelAdvance();
     if (game && !game.finished) { game = null; closeInfo(); renderQuestion(); renderMap(); }
@@ -829,7 +909,7 @@ async function initialize() {
   window.addEventListener('resize', sizeSidebar);
   window.addEventListener('scroll', sizeSidebar, { passive: true });
   $('mapHost').setAttribute('aria-busy', 'false');
-  document.addEventListener('visibilitychange', refreshReviews);
+  document.addEventListener('visibilitychange', () => { updateSprint(); refreshReviews(); });
   window.setInterval(refreshReviews, 60_000);
 }
 

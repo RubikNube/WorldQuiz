@@ -127,6 +127,23 @@ Rekorde funktionieren wie gewohnt. Fehler werden unter dem jeweiligen Thema
 gespeichert; **Fehler wiederholen** behält Thema und Ziel der verfehlten Fragen bei
 und erhält keine Rekordwertung.
 
+**90-Sekunden-Sprint** ist eine gemischte Runde gegen die Uhr. Nach drei Sekunden
+Startcountdown bleiben 90 Sekunden für möglichst viele Antworten. Ein Treffer
+bringt 100 Punkte und pro vorherigem Treffer der laufenden Serie 25 Bonuspunkte
+(bis zu 100 Bonuspunkte). Fehler kosten 50 Punkte, mindestens bleiben null Punkte,
+und setzen die Serie zurück. Die Auflösung bleibt bei Treffern 0,6 Sekunden und
+bei Fehlern 1,2 Sekunden sichtbar; diese Zeit zählt mit. Danach geht es automatisch
+weiter. Der Timer läuft auch in anderen Tabs weiter; bei Ablauf zählen keine
+weiteren Antworten. Ziele wiederholen sich erst nach Ausschöpfen des Regionspools.
+
+Das Ergebnis zeigt Punkte, Genauigkeit und längste Serie. Sprintrekorde werden
+mit den richtigen und falschen Antworten der Rekordrunde separat pro Region in diesem Browser gespeichert und lassen sich über die
+Rekordverwaltung zurücksetzen. Antworten zählen zum Lernfortschritt und zur
+Fehlerwiederholung; unbeantwortete Fragen zählen nicht als Fehler. **Fehler
+wiederholen** startet eine normale Übung mit bis zu zehn unterschiedlichen
+verfehlten Fragen. Ein Modus- oder Regionswechsel bricht den Sprint ohne Rekord ab.
+Der Modus funktioniert auch offline.
+
 **Weiter** zeigt die nächste Frage. Nach der letzten Antwort beendet
 **Ergebnis ansehen** die Runde. Das Ergebnis enthält die Fehlerübersicht;
 **Fehler wiederholen** übt nur diese Ziele, auch wenn nur ein Fehler vorliegt.
@@ -302,7 +319,7 @@ ab. Das WorldQuiz-Symbol öffnet die App in einem eigenen Fenster.
 Beim ersten Onlinebesuch lädt der Service Worker das gesamte veröffentlichte
 Paket herunter: Karte, alle Flaggen, Spieldateien, Quelldaten und Lizenznachweise
 (einschließlich App-Symbolen und aller Gewässerdaten). Erst **Offline verfügbar** bestätigt den
-abgeschlossenen Download. Danach funktionieren alle zwölf Modi und auch bisher
+abgeschlossenen Download. Danach funktionieren alle dreizehn Modi und auch bisher
 ungeöffnete Länderprofile ohne Verbindung. Externe Wikipedia- und Quellenlinks
 benötigen weiterhin Internet. **Offline noch nicht verfügbar** bedeutet, dass der
 Download noch läuft, fehlgeschlagen ist oder der Browser die Offlinefunktion
@@ -364,6 +381,11 @@ Die PWA-Tests prüfen Manifest, PNG-Abmessungen,
 vollständigen Offlinecache, Build-Versionen, Installationssteuerung, Statusanzeigen,
 fehlgeschlagene Downloads und die Cache-Isolation bei Root- und Unterverzeichnis-Hosting.
 Gewässertests prüfen die 130 Gewässerprofile, Quellen, regionalen Pools, gemischten Runden, Speicherung und die Auswahl kleiner Seen.
+Sprinttests prüfen Timergrenzen, Serienwertung, Themenverteilung, Poolwechsel,
+Lernfortschritt und Rekordspeicherung. Mit der unten beschriebenen Chromium-Instanz
+prüft `node scripts/browser-sprint.mjs` zusätzlich alle neun Themen, Tastaturauswahl,
+mobile Darstellung, Fehlerübungen, Rekordreset und Offline-Neustart. Der Test
+verwendet ein bereinigtes Browserprofil; dafür eine separate Testinstanz verwenden.
 Für einen Browser-Smoke-Test nach dem Build siehe `scripts/browser-smoke.mjs`.
 Der Browser-Smoke-Test prüft auch Berg- und Stadtfragen, Tastaturauswahl, Maus
 und Touch sowie regionale gemischte Runden mit acht und weltweite Runden mit
@@ -379,7 +401,7 @@ Nur die Stadt- und gemischten Runden prüfen:
 `node scripts/browser-smoke.mjs http://localhost:8000/ http://127.0.0.1:9223 --cities-only`.
 Mit derselben dort beschriebenen Chromium-Instanz prüft
 `node scripts/browser-pwa-smoke.mjs` zusätzlich Manifest, Offline-Neustart,
-unbesuchte Flaggen, alle zwölf Modi, Lernfortschritt nach Offline-Neuladen und den Update-Lebenszyklus unter `/` und
+unbesuchte Flaggen, alle dreizehn Modi, Lernfortschritt nach Offline-Neuladen und den Update-Lebenszyklus unter `/` und
 `/WorldQuiz/`. Der PWA-Test startet einen temporären lokalen HTTP-Server und
 benötigt keinen bereits laufenden App-Server; `dist/` bleibt unverändert.
 

@@ -14,7 +14,7 @@ export function createProgress(countries, storageProvider = () => globalThis.loc
   let storage, persistent = true;
   const validEvent = e => e && validTarget(e.topic, e.code) && typeof e.correct === 'boolean'
     && typeof e.practice === 'boolean' && timestamp(e.at) && integer(e.sequence);
-  const validRound = r => r && ['mixed', 'correction', ...PROGRESS_TOPICS].includes(r.mode)
+  const validRound = r => r && ['mixed', 'correction', 'sprint', ...PROGRESS_TOPICS].includes(r.mode)
     && ['Welt', ...CONTINENTS].includes(r.region) && typeof r.practice === 'boolean'
     && timestamp(r.at) && integer(r.sequence) && integer(r.total) && r.total > 0
     && integer(r.correct) && r.correct <= r.total && Array.isArray(r.topics) && r.topics.length > 0
@@ -80,17 +80,19 @@ export function createProgress(countries, storageProvider = () => globalThis.loc
       return true;
     },
     recordCompletedRound(game) {
-      if (!game || !game.finished || completed.has(game) || !Array.isArray(game.questions)
-        || !game.questions.length || !Array.isArray(game.answers) || game.answers.length !== game.questions.length
-        || !['mixed', 'correction', ...PROGRESS_TOPICS].includes(game.mode)
+      const questions = game?.mode === 'sprint' && Array.isArray(game.questions) && Array.isArray(game.answers)
+        ? game.questions.slice(0, game.answers.length) : game?.questions;
+      if (!game || !game.finished || completed.has(game) || !Array.isArray(questions)
+        || !questions.length || !Array.isArray(game.answers) || game.answers.length !== questions.length
+        || !['mixed', 'correction', 'sprint', ...PROGRESS_TOPICS].includes(game.mode)
         || !['Welt', ...CONTINENTS].includes(game.region)
-        || game.questions.some((q, index) => !validTarget(questionTopic(game, q), q.code)
+        || questions.some((q, index) => !validTarget(questionTopic(game, q), q.code)
           || game.answers[index]?.target !== q.code || typeof game.answers[index]?.correct !== 'boolean')) return false;
       completed.add(game);
       rounds.unshift({ mode: game.mode, region: game.region, practice: Boolean(game.practice),
-        at: clock(), sequence: ++sequence, total: game.questions.length,
+        at: clock(), sequence: ++sequence, total: questions.length,
         correct: game.answers.filter(a => a.correct).length,
-        topics: [...new Set(game.questions.map(q => questionTopic(game, q)))] });
+        topics: [...new Set(questions.map(q => questionTopic(game, q)))] });
       rounds = rounds.slice(0, 100);
       save();
       return true;

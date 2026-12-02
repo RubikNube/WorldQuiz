@@ -10,6 +10,7 @@ const read = path => readFile(new URL(`../${path}`, import.meta.url), 'utf8');
 const countries = JSON.parse(await read('assets/data/countries.json'));
 const rivers = JSON.parse(await read('assets/data/rivers.json'));
 const mountains = JSON.parse(await read('assets/data/mountains.json'));
+const cities = JSON.parse(await read('assets/data/cities.json'));
 const marine = JSON.parse(await read('assets/data/marine.json'));
 const lake = JSON.parse(await read('assets/data/lake.json'));
 const waterPools = { marine, lake };
@@ -18,16 +19,17 @@ const storage = () => { const values = new Map(); return { getItem: k => values.
 function submit(game, correct = true) {
   const q = currentQuestion(game), topic = questionTopic(game);
   if (topic === 'population') return answerPopulation(game, roundedPopulation(q.population));
-  const pool = { river: rivers, mountain: mountains, ...waterPools }[topic] ?? countries;
+  const pool = { river: rivers, mountain: mountains, city: cities, ...waterPools }[topic] ?? countries;
   return answer(game, correct ? q.code : pool.find(t => t.code !== q.code).code, new Set(pool.map(q => q.code)));
 }
 function finish(game) { while (!game.finished) { submit(game); nextQuestion(game); } return game; }
 
-test('100 marine and 30 lake targets have sourced geometry, one focus stop and valid profiles', async () => {
-  assert.equal(marine.length, 100); assert.equal(lake.length, 30);
+test('110 marine and 30 lake targets have sourced geometry, one focus stop and valid profiles', async () => {
+  assert.equal(marine.length, 110); assert.equal(lake.length, 30);
   const codes = [...countries, ...rivers, ...mountains, ...marine, ...lake].map(q => q.code);
   assert.equal(new Set(codes).size, codes.length);
   assert.equal(marine.filter(q => q.kind === 'ocean').length, 5);
+  assert.equal(marine.filter(q => q.kind === 'strait').length, 14);
   for (const [topic, pool] of Object.entries(waterPools)) {
     const snapshot = JSON.parse(await read(`assets/data/${topic}-source.geojson`));
     const sourceIds = new Set(snapshot.features.map(f => f.properties.ne_id));
@@ -117,7 +119,7 @@ test('marine progress counts globally without adding continent coverage and relo
   }
   assert.equal(tracker().getSummary().attempts, 3);
   assert.equal(tracker().getSummary({ topic: 'marine' }).attempts, 1);
-  assert.equal(tracker().getSummary({ topic: 'marine' }).available, 100);
+  assert.equal(tracker().getSummary({ topic: 'marine' }).available, 110);
   assert.equal(CONTINENTS.reduce((n, region) => n + tracker().getSummary({ region }).attempts, 0), 2);
 });
 
@@ -151,9 +153,9 @@ test('water records preserve historical mixed sizes and reject continental marin
   assert.equal(restored.getBest('mixed', 'Welt', 326), 326);
   assert.equal(restored.getBest('mixed', 'Welt', 405), 405);
   assert.equal(restored.getBest('marine', 'Welt', 99), 99);
-  assert.equal(restored.getBest('marine', 'Welt', 100), 100);
+  assert.equal(restored.getBest('marine', 'Welt', 110), 110);
   assert.equal(restored.getBest('lake', 'Welt', 30), 30);
-  assert.equal(restored.resetRecord('marine', 'Welt', 100), true);
+  assert.equal(restored.resetRecord('marine', 'Welt', 110), true);
   assert.equal(restored.getBest('lake', 'Welt', 30), 30);
 });
 
@@ -168,6 +170,41 @@ test('lake marker resolution handles transforms, deterministic ties and missing 
     svg.getScreenCTM = () => null;
     assert.equal(nearestLake(svg, 19, 0, nodes[0]), nodes[0]);
   } finally { globalThis.DOMPoint = previous; }
+});
+
+test('expanded marine records retain former full rounds with and without cities', async () => {
+  const pools = { ...waterPools, city: cities };
+  const db = storage();
+  const saved = {
+    'marine:Welt:100': 97,
+    'mixed:Welt:406': 400,
+    'mixed:Welt:454': 450,
+    'quiz:Welt:10': 8,
+    'marine:Europa:100': 99,
+    'mixed:Welt:455': 450,
+  };
+  db.setItem('worldQuizHighscores', JSON.stringify({ version: 1, records: saved }));
+  const tracker = () => createHighscores(countries, () => db, rivers, mountains, pools);
+  const records = tracker();
+  for (const [mode, count, points] of [['marine', 100, 97], ['mixed', 406, 400], ['mixed', 454, 450]]) {
+    assert.equal(records.getBest(mode, 'Welt', count), points);
+  }
+  assert.equal(records.getBest('marine', 'Europa', 100), null);
+  assert.equal(records.getBest('mixed', 'Welt', 455), null);
+  const current = finish(createMixedGame(countries, rivers, 464, Math.random, mountains, pools));
+  current.region = 'Welt';
+  assert.equal(records.recordCompletedRound(current).best, 464);
+  assert.equal(tracker().getBest('mixed', 'Welt', 454), 450);
+  assert.equal(tracker().getBest('mixed', 'Welt', 464), 464);
+  assert.equal(records.resetRecord('marine', 'Welt', 100), true);
+  assert.equal(records.resetRecord('mixed', 'Welt', 406), true);
+  const restored = tracker();
+  assert.equal(restored.getBest('marine', 'Welt', 100), null);
+  assert.equal(restored.getBest('mixed', 'Welt', 406), null);
+  assert.equal(restored.getBest('mixed', 'Welt', 454), 450);
+  assert.equal(restored.getBest('quiz', 'Welt', 10), 8);
+  assert.equal(restored.resetRecord('mixed', 'Welt', 454), true);
+  assert.equal(tracker().getBest('mixed', 'Welt', 454), null);
 });
 
 test('marine coverage includes missing named waters and assigns coastal source regions exactly once', async () => {
@@ -188,6 +225,11 @@ test('marine coverage includes missing named waters and assigns coastal source r
     [1159115811, 'marine-southern'], [1159116269, 'marine-southern'], [1159115729, 'marine-pacific'],
     [1159116517, 'marine-gulf-of-finland'], [1159119103, 'marine-red-sea'],
     [1159117723, 'marine-skagerrak'], [1159116625, 'marine-gulf-of-mexico'],
+    [1159116835, 'marine-malacca-strait'], [1159116861, 'marine-singapore-strait'],
+    [1159116881, 'marine-makassar-strait'], [1159116947, 'marine-taiwan-strait'],
+    [1159116907, 'marine-korea-strait'], [1159117373, 'marine-bass-strait'],
+    [1159118281, 'marine-cook-strait'], [1159118303, 'marine-torres-strait'],
+    [1159118553, 'marine-magellan-strait'], [1159119235, 'marine-denmark-strait'],
   ]) assert.equal(owners.get(id), code);
   assert.equal(owners.has(1159115461), false, 'Caspian Sea remains a lake');
   assert.equal(owners.has(1159119095), false, 'Caspian lagoon remains outside the marine layer');
@@ -195,7 +237,7 @@ test('marine coverage includes missing named waters and assigns coastal source r
   assert.ok([...baltic.matchAll(/class="water-area"/g)].length > 1, 'Supplemental regions render as a union without cancelling overlap');
 });
 
-test('Kattegat, Skagerrak and the Baltic keep the Danish straits in the correct region', async () => {
+test('straits and adjacent seas retain their own geographic regions', async () => {
   const snapshot = JSON.parse(await read('assets/data/marine-source.geojson'));
   function insideRing([x,y], ring) {
     let inside = false;
@@ -211,6 +253,24 @@ test('Kattegat, Skagerrak and the Baltic keep the Danish straits in the correct 
     return polygons.some(poly=>insideRing(point,poly[0])&&!poly.slice(1).some(ring=>insideRing(point,ring)));
   }
   for (const [point, expected] of [
+    [[100,4], 'marine-malacca-strait'],
+    [[103.9,1.2], 'marine-singapore-strait'],
+    [[118.5,-1], 'marine-makassar-strait'],
+    [[119.5,24], 'marine-taiwan-strait'],
+    [[129,34], 'marine-korea-strait'],
+    [[146,-39.5], 'marine-bass-strait'],
+    [[174.5,-41.3], 'marine-cook-strait'],
+    [[142,-10], 'marine-torres-strait'],
+    [[-70.8,-53.5], 'marine-magellan-strait'],
+    [[-26,66.5], 'marine-denmark-strait'],
+    [[95,10], 'marine-andaman-sea'],
+    [[115,-5], 'marine-java-sea'],
+    [[114,18], 'marine-south-china'],
+    [[125,28], 'marine-east-china'],
+    [[160,-40], 'marine-tasman'],
+    [[137,-8], 'marine-arafura-sea'],
+    [[-15,75], 'marine-greenland-sea'],
+    [[-140,20], 'marine-pacific'],
     [[10.5,54.7], 'marine-baltic'], // Kiel Bay
     [[10.8,55.25], 'marine-baltic'], // Great Belt
     [[12.7,55.7], 'marine-baltic'], // Oresund
@@ -221,5 +281,8 @@ test('Kattegat, Skagerrak and the Baltic keep the Danish straits in the correct 
     const matches=marine.filter(q=>snapshot.features.some(feature=>
       [...q.sourceFeatureIds,...(q.coverageFeatureIds??[])].includes(feature.properties.ne_id)&&contains(feature,point)));
     assert.deepEqual(matches.map(q=>q.code), [expected], `Water region at ${point}`);
+  }
+  for (const q of marine.filter(q => q.kind === 'strait')) {
+    assert.ok(snapshot.features.some(f => q.sourceFeatureIds.includes(f.properties.ne_id) && contains(f, q.coordinates)), `${q.code}: anchor lies inside its primary geometry`);
   }
 });

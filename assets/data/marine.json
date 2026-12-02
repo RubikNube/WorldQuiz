@@ -27,8 +27,6 @@
       1159117901,
       1159118133,
       1159118151,
-      1159118281,
-      1159118553,
       1159118589,
       1159118817,
       1159119343,
@@ -461,8 +459,6 @@
     ],
     "fact": "Dieses Meer ist mit dem Weltmeer verbunden.",
     "coverageFeatureIds": [
-      1159116861,
-      1159116947,
       1159118261
     ],
     "anchor": [
@@ -471,9 +467,9 @@
     ],
     "bounds": {
       "x": 929.97,
-      "y": 183.82,
+      "y": 190.08,
       "width": 55.82999999999993,
-      "height": 122.19999999999999
+      "height": 115.93999999999997
     }
   },
   {
@@ -494,8 +490,7 @@
     ],
     "fact": "Dieses Meer ist mit dem Weltmeer verbunden.",
     "coverageFeatureIds": [
-      1159118783,
-      1159116907
+      1159118783
     ],
     "anchor": [
       981.32,
@@ -503,9 +498,9 @@
     ],
     "bounds": {
       "x": 963.07,
-      "y": 140.54,
+      "y": 151.44,
       "width": 32.469999999999914,
-      "height": 49.98000000000002
+      "height": 39.08000000000001
     }
   },
   {
@@ -659,9 +654,7 @@
       -37
     ],
     "fact": "Dieses Meer ist mit dem Weltmeer verbunden.",
-    "coverageFeatureIds": [
-      1159117373
-    ],
+    "coverageFeatureIds": [],
     "anchor": [
       1066.77,
       447.11
@@ -1107,18 +1100,17 @@
     ],
     "fact": "Ein Nebenmeer des zusammenhängenden Weltmeeres.",
     "coverageFeatureIds": [
-      1159119013,
-      1159119235
+      1159119013
     ],
     "anchor": [
       593.23,
       17.89
     ],
     "bounds": {
-      "x": 530.59,
+      "x": 536.44,
       "y": 11.63,
-      "width": 105.20999999999992,
-      "height": 33.04
+      "width": 99.3599999999999,
+      "height": 32.019999999999996
     }
   },
   {
@@ -1348,18 +1340,16 @@
       -3.779424
     ],
     "fact": "Ein Nebenmeer des zusammenhängenden Weltmeeres.",
-    "coverageFeatureIds": [
-      1159116881
-    ],
+    "coverageFeatureIds": [],
     "anchor": [
       945.98,
       308.45
     ],
     "bounds": {
       "x": 937.33,
-      "y": 286.39,
-      "width": 53.40999999999997,
-      "height": 39.410000000000025
+      "y": 302.98,
+      "width": 48.02999999999997,
+      "height": 22.819999999999993
     }
   },
   {
@@ -1380,7 +1370,6 @@
     ],
     "fact": "Ein Nebenmeer des zusammenhängenden Weltmeeres.",
     "coverageFeatureIds": [
-      1159116835,
       1159118975
     ],
     "anchor": [
@@ -1390,8 +1379,8 @@
     "bounds": {
       "x": 895.38,
       "y": 216.82,
-      "width": 39.200000000000045,
-      "height": 72.19
+      "width": 21.31000000000006,
+      "height": 50.94
     }
   },
   {
@@ -1498,9 +1487,7 @@
       -9.6180329
     ],
     "fact": "Ein Nebenmeer des zusammenhängenden Weltmeeres.",
-    "coverageFeatureIds": [
-      1159118303
-    ],
+    "coverageFeatureIds": [],
     "anchor": [
       1037.76,
       333.79
@@ -1508,7 +1495,7 @@
     "bounds": {
       "x": 1020.64,
       "y": 305.26,
-      "width": 39.139999999999986,
+      "width": 34.969999999999914,
       "height": 40.68000000000001
     }
   },
@@ -3100,6 +3087,286 @@
       "y": 58.7,
       "width": 10.309999999999945,
       "height": 8.730000000000004
+    }
+  },
+  {
+    "code": "marine-malacca-strait",
+    "name": "Straße von Malakka",
+    "kind": "strait",
+    "sourceFeatureIds": [
+      1159116835
+    ],
+    "wikipediaUrl": "https://de.wikipedia.org/wiki/Straße_von_Malakka",
+    "sourceUrls": [
+      "https://de.wikipedia.org/wiki/Straße_von_Malakka",
+      "https://raw.githubusercontent.com/nvkelso/natural-earth-vector/master/geojson/ne_10m_geography_marine_polys.geojson"
+    ],
+    "fact": "Zwischen Sumatra und der Malaiischen Halbinsel liegt diese wichtige Meeresstraße.",
+    "coordinates": [
+      98.1631197769834,
+      6.0468896
+    ],
+    "anchor": [
+      916.51,
+      265.69
+    ],
+    "bounds": {
+      "x": 907.87,
+      "y": 255.72,
+      "width": 26.710000000000036,
+      "height": 33.28999999999999
+    }
+  },
+  {
+    "code": "marine-singapore-strait",
+    "name": "Straße von Singapur",
+    "kind": "strait",
+    "sourceFeatureIds": [
+      1159116861
+    ],
+    "wikipediaUrl": "https://de.wikipedia.org/wiki/Straße_von_Singapur",
+    "sourceUrls": [
+      "https://de.wikipedia.org/wiki/Straße_von_Singapur",
+      "https://raw.githubusercontent.com/nvkelso/natural-earth-vector/master/geojson/ne_10m_geography_marine_polys.geojson"
+    ],
+    "fact": "Sie verbindet die Straße von Malakka mit dem Südchinesischen Meer.",
+    "coordinates": [
+      104.25,
+      1.3
+    ],
+    "anchor": [
+      936.99,
+      286.34
+    ],
+    "bounds": {
+      "x": 934.17,
+      "y": 284.93,
+      "width": 3.6000000000000227,
+      "height": 2.5
+    }
+  },
+  {
+    "code": "marine-makassar-strait",
+    "name": "Straße von Makassar",
+    "kind": "strait",
+    "sourceFeatureIds": [
+      1159116881
+    ],
+    "wikipediaUrl": "https://de.wikipedia.org/wiki/Straße_von_Makassar",
+    "sourceUrls": [
+      "https://de.wikipedia.org/wiki/Straße_von_Makassar",
+      "https://raw.githubusercontent.com/nvkelso/natural-earth-vector/master/geojson/ne_10m_geography_marine_polys.geojson"
+    ],
+    "fact": "Zwischen Borneo und Sulawesi verbindet sie Celebessee und Javasee.",
+    "coordinates": [
+      117.84198609820226,
+      -2.0163364999999995
+    ],
+    "anchor": [
+      980.86,
+      300.78
+    ],
+    "bounds": {
+      "x": 975.17,
+      "y": 286.39,
+      "width": 15.57000000000005,
+      "height": 28.75999999999999
+    }
+  },
+  {
+    "code": "marine-taiwan-strait",
+    "name": "Taiwanstraße",
+    "kind": "strait",
+    "sourceFeatureIds": [
+      1159116947
+    ],
+    "wikipediaUrl": "https://de.wikipedia.org/wiki/Taiwanstraße",
+    "sourceUrls": [
+      "https://de.wikipedia.org/wiki/Taiwanstraße",
+      "https://raw.githubusercontent.com/nvkelso/natural-earth-vector/master/geojson/ne_10m_geography_marine_polys.geojson"
+    ],
+    "fact": "Die Meerenge liegt zwischen der Insel Taiwan und dem chinesischen Festland.",
+    "coordinates": [
+      118.98523100973586,
+      23.940926400000002
+    ],
+    "anchor": [
+      968.76,
+      189.33
+    ],
+    "bounds": {
+      "x": 964.14,
+      "y": 183.82,
+      "width": 9.590000000000032,
+      "height": 9.200000000000017
+    }
+  },
+  {
+    "code": "marine-korea-strait",
+    "name": "Koreastraße",
+    "kind": "strait",
+    "sourceFeatureIds": [
+      1159116907
+    ],
+    "wikipediaUrl": "https://de.wikipedia.org/wiki/Koreastraße",
+    "sourceUrls": [
+      "https://de.wikipedia.org/wiki/Koreastraße",
+      "https://raw.githubusercontent.com/nvkelso/natural-earth-vector/master/geojson/ne_10m_geography_marine_polys.geojson"
+    ],
+    "fact": "Sie verbindet das Ostchinesische Meer mit dem Japanischen Meer.",
+    "coordinates": [
+      128.69739463376328,
+      34.252804499999996
+    ],
+    "anchor": [
+      981.16,
+      147.58
+    ],
+    "bounds": {
+      "x": 974.59,
+      "y": 140.54,
+      "width": 13.75,
+      "height": 14.170000000000016
+    }
+  },
+  {
+    "code": "marine-bass-strait",
+    "name": "Bass-Straße",
+    "kind": "strait",
+    "sourceFeatureIds": [
+      1159117373
+    ],
+    "wikipediaUrl": "https://de.wikipedia.org/wiki/Bass-Straße",
+    "sourceUrls": [
+      "https://de.wikipedia.org/wiki/Bass-Straße",
+      "https://raw.githubusercontent.com/nvkelso/natural-earth-vector/master/geojson/ne_10m_geography_marine_polys.geojson"
+    ],
+    "fact": "Diese Meerenge trennt Tasmanien vom australischen Festland.",
+    "coordinates": [
+      146.02319055624085,
+      -39.473146
+    ],
+    "anchor": [
+      1019.78,
+      456.56
+    ],
+    "bounds": {
+      "x": 1012.33,
+      "y": 450.1,
+      "width": 21.66999999999996,
+      "height": 12.819999999999993
+    }
+  },
+  {
+    "code": "marine-cook-strait",
+    "name": "Cookstraße",
+    "kind": "strait",
+    "sourceFeatureIds": [
+      1159118281
+    ],
+    "wikipediaUrl": "https://de.wikipedia.org/wiki/Cookstraße",
+    "sourceUrls": [
+      "https://de.wikipedia.org/wiki/Cookstraße",
+      "https://raw.githubusercontent.com/nvkelso/natural-earth-vector/master/geojson/ne_10m_geography_marine_polys.geojson"
+    ],
+    "fact": "Sie trennt die Nordinsel und die Südinsel Neuseelands.",
+    "coordinates": [
+      174.6295209830455,
+      -41.4605753
+    ],
+    "anchor": [
+      1095.73,
+      464.01
+    ],
+    "bounds": {
+      "x": 1093.5,
+      "y": 461.52,
+      "width": 5.579999999999927,
+      "height": 3.5500000000000114
+    }
+  },
+  {
+    "code": "marine-torres-strait",
+    "name": "Torresstraße",
+    "kind": "strait",
+    "sourceFeatureIds": [
+      1159118303
+    ],
+    "wikipediaUrl": "https://de.wikipedia.org/wiki/Torres-Straße",
+    "sourceUrls": [
+      "https://de.wikipedia.org/wiki/Torres-Straße",
+      "https://raw.githubusercontent.com/nvkelso/natural-earth-vector/master/geojson/ne_10m_geography_marine_polys.geojson"
+    ],
+    "fact": "Die Meerenge liegt zwischen Australien und Neuguinea.",
+    "coordinates": [
+      142.21743588734248,
+      -9.6993613
+    ],
+    "anchor": [
+      1056.63,
+      334.14
+    ],
+    "bounds": {
+      "x": 1053.61,
+      "y": 331.52,
+      "width": 6.170000000000073,
+      "height": 8.730000000000018
+    }
+  },
+  {
+    "code": "marine-magellan-strait",
+    "name": "Magellanstraße",
+    "kind": "strait",
+    "sourceFeatureIds": [
+      1159118553
+    ],
+    "wikipediaUrl": "https://de.wikipedia.org/wiki/Magellanstraße",
+    "sourceUrls": [
+      "https://de.wikipedia.org/wiki/Magellanstraße",
+      "https://raw.githubusercontent.com/nvkelso/natural-earth-vector/master/geojson/ne_10m_geography_marine_polys.geojson"
+    ],
+    "fact": "Nördlich von Feuerland verbindet sie den Atlantischen und den Pazifischen Ozean.",
+    "coordinates": [
+      -70.8,
+      -53.5
+    ],
+    "anchor": [
+      416.71,
+      506.04
+    ],
+    "bounds": {
+      "x": 405.51,
+      "y": 501.81,
+      "width": 15.04000000000002,
+      "height": 6.279999999999973
+    }
+  },
+  {
+    "code": "marine-denmark-strait",
+    "name": "Dänemarkstraße",
+    "kind": "strait",
+    "sourceFeatureIds": [
+      1159119235
+    ],
+    "wikipediaUrl": "https://de.wikipedia.org/wiki/Dänemarkstraße",
+    "sourceUrls": [
+      "https://de.wikipedia.org/wiki/Dänemarkstraße",
+      "https://raw.githubusercontent.com/nvkelso/natural-earth-vector/master/geojson/ne_10m_geography_marine_polys.geojson"
+    ],
+    "fact": "Diese Meerenge liegt zwischen Grönland und Island.",
+    "coordinates": [
+      -25.426946207805692,
+      66.2932044
+    ],
+    "anchor": [
+      541.97,
+      41.07
+    ],
+    "bounds": {
+      "x": 530.59,
+      "y": 35.95,
+      "width": 19.149999999999977,
+      "height": 8.719999999999999
     }
   }
 ]

@@ -10,7 +10,7 @@ export function createHighscores(countries, storageProvider = () => globalThis.l
     [region, allowedCounts(eligibleCountries(rivers, region).length).filter(n => n > 0)]));
   const mountainCounts = new Map(['Welt', ...CONTINENTS].map(region =>
     [region, allowedCounts(eligibleCountries(mountains, region).length).filter(n => n > 0)]));
-  const legacyMarineCounts = [20, 99].filter(n => n <= (extraPools.marine?.length ?? 0));
+  const legacyMarineCounts = [20, 99, 100].filter(n => n <= (extraPools.marine?.length ?? 0));
   const extraCounts = Object.fromEntries(['marine', 'lake', 'city'].map(topic => [topic, new Map(['Welt', ...CONTINENTS].map(region =>
     [region, [...new Set([...allowedCounts(eligibleCountries(extraPools[topic] ?? [], region).length),
       ...(topic === 'marine' && region === 'Welt' ? legacyMarineCounts : [])])].filter(n => n > 0)]))]));
@@ -19,7 +19,10 @@ export function createHighscores(countries, storageProvider = () => globalThis.l
     // Retain records for the former "Alle" size when loading or resetting storage.
     return [region, [...new Set([...allowedCounts(previousTotal),
       ...allowedCounts(previousTotal + eligibleCountries(mountains, region).length),
-      ...(region === 'Welt' ? legacyMarineCounts.flatMap(n => allowedCounts(previousTotal + eligibleCountries(mountains, region).length + eligibleCountries(extraPools.lake ?? [], region).length + n)) : []),
+      ...(region === 'Welt' ? legacyMarineCounts.flatMap(n => {
+        const total = previousTotal + mountains.length + (extraPools.lake?.length ?? 0) + n;
+        return [...allowedCounts(total), ...allowedCounts(total + (extraPools.city?.length ?? 0))];
+      }) : []),
       ...allowedCounts(previousTotal + eligibleCountries(mountains, region).length + eligibleCountries([...(extraPools.marine ?? []), ...(extraPools.lake ?? [])], region).length),
       ...allowedCounts(previousTotal + eligibleCountries(mountains, region).length + eligibleCountries(Object.values(extraPools).flat(), region).length)])].filter(n => n > 0)];
   }));

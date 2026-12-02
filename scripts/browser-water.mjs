@@ -23,7 +23,7 @@ export async function checkWaterRounds({ evaluate, click, cdp }) {
         // Exercise hit testing through real mouse/touch input at a water anchor.
         // Small seas need zoom on phones. Focusing a water target must reveal
         // its anchor in the zoomed map, just as it does for countries and rivers.
-        await evaluate(`(async()=>{for(let i=0;i<8;i++)document.querySelector('#zoomIn').click();document.querySelector('[data-${topic}="${selected}"]').focus({preventScroll:true});document.querySelector('#mapHost').scrollIntoView({block:'center',behavior:'instant'});await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)))})()`);
+        await evaluate(`(async()=>{for(let i=0;i<16;i++)document.querySelector('#zoomIn').click();document.querySelector('[data-${topic}="${selected}"]').focus({preventScroll:true});document.querySelector('#mapHost').scrollIntoView({block:'center',behavior:'instant'});await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)))})()`);
         const point = await evaluate(`(()=>{const n=document.querySelector('[data-${topic}="${selected}"]');const p=new DOMPoint(Number(n.dataset.anchorX),Number(n.dataset.anchorY)).matrixTransform(document.querySelector('#worldMap').getScreenCTM());return {x:p.x,y:p.y,mobile:innerWidth<600}})()`);
         if (point.mobile) {
           await cdp('Input.dispatchTouchEvent', { type:'touchStart', touchPoints:[{x:point.x,y:point.y,id:0}] });
@@ -53,10 +53,51 @@ export async function checkWaterRounds({ evaluate, click, cdp }) {
   }
   await click('[data-mode="marine"]');
   assert.equal(await evaluate(`(()=>{const path=document.querySelector('[data-marine="marine-pacific"] .water-area');return [50,1150].every(x=>path.isPointInFill(new DOMPoint(x,295)))})()`), true, 'Pacific selectable on both sides of the map');
-  // Every marine anchor must be reachable on water, including both Pacific edges.
-  const inaccessible = await evaluate(`(()=>{const svg=document.querySelector('#worldMap');return [...svg.querySelectorAll('[data-marine]')].filter(n=>{const p=new DOMPoint(+n.dataset.anchorX,+n.dataset.anchorY).matrixTransform(svg.getScreenCTM());const hit=document.elementFromPoint(p.x,p.y)?.closest('[data-marine]');return hit!==n}).map(n=>n.dataset.marine)})()`);
-  // Scroll all of the world map into view before inspecting its projected anchors.
-  // On a short mobile screen some anchors can be below the viewport; real input
-  // above already verifies selection on both viewport types.
-  if (await evaluate(`innerWidth>=1100 && document.querySelector('#worldMap').getBoundingClientRect().bottom<=innerHeight`)) assert.deepEqual(inaccessible, []);
+  // Narrow straits need zoom to clear the land outlines' fixed screen width.
+  // Check all anchors against filled geometry here, then exercise actual hit
+  // testing for the new straits and their parent regions at suitable zoom.
+  const invalidAnchors = await evaluate(`(()=>{
+    const land=[...document.querySelectorAll('path.country,path.context')];
+    return [...document.querySelectorAll('[data-marine]')].filter(n=>{
+      const p=new DOMPoint(+n.dataset.anchorX,+n.dataset.anchorY);
+      return ![...n.querySelectorAll('.water-area')].some(path=>path.isPointInFill(p)) || land.some(path=>path.isPointInFill(p));
+    }).map(n=>n.dataset.marine);
+  })()`);
+  assert.deepEqual(invalidAnchors, []);
+  if (cdp) await checkStraitSelection({ evaluate, click, cdp });
+}
+
+async function checkStraitSelection({ evaluate, click, cdp }) {
+  const codes = [
+    'malacca-strait', 'singapore-strait', 'makassar-strait', 'taiwan-strait', 'korea-strait',
+    'bass-strait', 'cook-strait', 'torres-strait', 'magellan-strait', 'denmark-strait',
+    'andaman-sea', 'south-china', 'java-sea', 'east-china', 'tasman', 'pacific', 'arafura-sea', 'greenland-sea',
+  ];
+  assert.equal(await evaluate(`document.querySelectorAll('[data-marine]').length`), 110);
+  for (const suffix of codes) {
+    const code = `marine-${suffix}`;
+    await click('#resetMap');
+    const point = await evaluate(`(async()=>{
+      for(let i=0;i<16;i++)document.querySelector('#zoomIn').click();
+      const n=document.querySelector('[data-marine="${code}"]');
+      n.focus({preventScroll:true});
+      document.querySelector('#mapHost').scrollIntoView({block:'center',behavior:'instant'});
+      await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));
+      const p=new DOMPoint(+n.dataset.anchorX,+n.dataset.anchorY).matrixTransform(document.querySelector('#worldMap').getScreenCTM());
+      return {x:p.x,y:p.y,mobile:innerWidth<600,name:n.getAttribute('aria-label'),hit:document.elementFromPoint(p.x,p.y)?.closest('[data-marine]')?.dataset.marine};
+    })()`);
+    assert.equal(point.hit, code, `${code}: anchor selects its own water area`);
+    if (point.mobile) {
+      await cdp('Input.dispatchTouchEvent', { type:'touchStart', touchPoints:[{x:point.x,y:point.y,id:0}] });
+      await cdp('Input.dispatchTouchEvent', { type:'touchEnd', touchPoints:[] });
+    } else {
+      await cdp('Input.dispatchMouseEvent', { type:'mousePressed',x:point.x,y:point.y,button:'left',clickCount:1 });
+      await cdp('Input.dispatchMouseEvent', { type:'mouseReleased',x:point.x,y:point.y,button:'left',clickCount:1 });
+    }
+    assert.equal(await evaluate(`document.querySelector('#countryName').textContent`), point.name, `${code}: pointer selection`);
+    await click('#closeInfo');
+    await evaluate(`document.querySelector('[data-marine="${code}"]').dispatchEvent(new KeyboardEvent('keydown',{key:'Enter',bubbles:true}))`);
+    assert.equal(await evaluate(`document.querySelector('#countryName').textContent`), point.name, `${code}: keyboard selection`);
+    await click('#closeInfo');
+  }
 }

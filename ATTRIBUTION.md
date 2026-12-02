@@ -152,7 +152,7 @@ Nur bewusst geöffnete Quellen- und Wikipedia-Links benötigen Internetzugriff.
 
 ## Ozeane, Meere und Seen (Public Domain)
 
-100 Meeresziele (fünf Ozeane, 70 Meere, 21 Buchten und vier Meeresstraßen) und 30 Seen aus
+110 Meeresziele (fünf Ozeane, 70 Meere, 21 Buchten und 14 Meeresstraßen) und 30 Seen aus
 [Natural Earth Marine Areas, 1:10m](https://www.naturalearthdata.com/downloads/10m-physical-vectors/10m-physical-labels/)
 (veröffentlichte Layer-Version 5.1.0) und
 [Natural Earth Lakes, 1:10m](https://www.naturalearthdata.com/downloads/10m-physical-vectors/10m-lakes/)
@@ -188,6 +188,12 @@ nur kleine Küstenfragmente und sind deshalb keine eigenständigen Quizziele.
 Ihre Originalfeatures bleiben als ergänzender Kontext beim Südlichen beziehungsweise
 Pazifischen Ozean erhalten. Finnischer Meerbusen, Sankt-Lorenz-Golf und Golf von
 Tonkin besitzen eigene nutzbare Flächen und sind eigenständige Quizziele.
+
+Straße von Malakka, Straße von Singapur, Straße von Makassar, Taiwanstraße,
+Koreastraße, Bass-Straße, Cookstraße, Torresstraße, Magellanstraße und
+Dänemarkstraße sind eigenständige Quizziele. Ihre vorhandenen Originalfeatures
+wurden aus den ergänzenden Küstengewässern ihrer bisherigen übergeordneten
+Meeresregionen übernommen; die Geometrien bleiben unverändert.
 
 Skagerrak wird als eigenständiges Meeresziel geführt, obwohl das Originalfeature
 (`ne_id` 1159117723) als „fjord“ klassifiziert ist. Die unbenannte Beltsee-Region

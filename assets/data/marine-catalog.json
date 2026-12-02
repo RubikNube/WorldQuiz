@@ -27,8 +27,6 @@
       1159117901,
       1159118133,
       1159118151,
-      1159118281,
-      1159118553,
       1159118589,
       1159118817,
       1159119343,
@@ -341,8 +339,6 @@
     ],
     "fact": "Dieses Meer ist mit dem Weltmeer verbunden.",
     "coverageFeatureIds": [
-      1159116861,
-      1159116947,
       1159118261
     ]
   },
@@ -364,8 +360,7 @@
     ],
     "fact": "Dieses Meer ist mit dem Weltmeer verbunden.",
     "coverageFeatureIds": [
-      1159118783,
-      1159116907
+      1159118783
     ]
   },
   {
@@ -479,9 +474,7 @@
       -37
     ],
     "fact": "Dieses Meer ist mit dem Weltmeer verbunden.",
-    "coverageFeatureIds": [
-      1159117373
-    ]
+    "coverageFeatureIds": []
   },
   {
     "code": "marine-weddell",
@@ -787,8 +780,7 @@
     ],
     "fact": "Ein Nebenmeer des zusammenhängenden Weltmeeres.",
     "coverageFeatureIds": [
-      1159119013,
-      1159119235
+      1159119013
     ]
   },
   {
@@ -948,9 +940,7 @@
       -3.779424
     ],
     "fact": "Ein Nebenmeer des zusammenhängenden Weltmeeres.",
-    "coverageFeatureIds": [
-      1159116881
-    ]
+    "coverageFeatureIds": []
   },
   {
     "code": "marine-andaman-sea",
@@ -970,7 +960,6 @@
     ],
     "fact": "Ein Nebenmeer des zusammenhängenden Weltmeeres.",
     "coverageFeatureIds": [
-      1159116835,
       1159118975
     ]
   },
@@ -1048,9 +1037,7 @@
       -9.6180329
     ],
     "fact": "Ein Nebenmeer des zusammenhängenden Weltmeeres.",
-    "coverageFeatureIds": [
-      1159118303
-    ]
+    "coverageFeatureIds": []
   },
   {
     "code": "marine-timor-sea",
@@ -2101,5 +2088,153 @@
       58
     ],
     "fact": "Das Skagerrak verbindet die Nordsee mit dem Kattegat."
+  },
+  {
+    "code": "marine-malacca-strait",
+    "name": "Straße von Malakka",
+    "kind": "strait",
+    "sourceFeatureIds": [
+      1159116835
+    ],
+    "wikipediaUrl": "https://de.wikipedia.org/wiki/Straße_von_Malakka",
+    "sourceUrls": [
+      "https://de.wikipedia.org/wiki/Straße_von_Malakka",
+      "https://raw.githubusercontent.com/nvkelso/natural-earth-vector/master/geojson/ne_10m_geography_marine_polys.geojson"
+    ],
+    "fact": "Zwischen Sumatra und der Malaiischen Halbinsel liegt diese wichtige Meeresstraße."
+  },
+  {
+    "code": "marine-singapore-strait",
+    "name": "Straße von Singapur",
+    "kind": "strait",
+    "sourceFeatureIds": [
+      1159116861
+    ],
+    "wikipediaUrl": "https://de.wikipedia.org/wiki/Straße_von_Singapur",
+    "sourceUrls": [
+      "https://de.wikipedia.org/wiki/Straße_von_Singapur",
+      "https://raw.githubusercontent.com/nvkelso/natural-earth-vector/master/geojson/ne_10m_geography_marine_polys.geojson"
+    ],
+    "fact": "Sie verbindet die Straße von Malakka mit dem Südchinesischen Meer.",
+    "coordinates": [
+      104.25,
+      1.3
+    ]
+  },
+  {
+    "code": "marine-makassar-strait",
+    "name": "Straße von Makassar",
+    "kind": "strait",
+    "sourceFeatureIds": [
+      1159116881
+    ],
+    "wikipediaUrl": "https://de.wikipedia.org/wiki/Straße_von_Makassar",
+    "sourceUrls": [
+      "https://de.wikipedia.org/wiki/Straße_von_Makassar",
+      "https://raw.githubusercontent.com/nvkelso/natural-earth-vector/master/geojson/ne_10m_geography_marine_polys.geojson"
+    ],
+    "fact": "Zwischen Borneo und Sulawesi verbindet sie Celebessee und Javasee."
+  },
+  {
+    "code": "marine-taiwan-strait",
+    "name": "Taiwanstraße",
+    "kind": "strait",
+    "sourceFeatureIds": [
+      1159116947
+    ],
+    "wikipediaUrl": "https://de.wikipedia.org/wiki/Taiwanstraße",
+    "sourceUrls": [
+      "https://de.wikipedia.org/wiki/Taiwanstraße",
+      "https://raw.githubusercontent.com/nvkelso/natural-earth-vector/master/geojson/ne_10m_geography_marine_polys.geojson"
+    ],
+    "fact": "Die Meerenge liegt zwischen der Insel Taiwan und dem chinesischen Festland."
+  },
+  {
+    "code": "marine-korea-strait",
+    "name": "Koreastraße",
+    "kind": "strait",
+    "sourceFeatureIds": [
+      1159116907
+    ],
+    "wikipediaUrl": "https://de.wikipedia.org/wiki/Koreastraße",
+    "sourceUrls": [
+      "https://de.wikipedia.org/wiki/Koreastraße",
+      "https://raw.githubusercontent.com/nvkelso/natural-earth-vector/master/geojson/ne_10m_geography_marine_polys.geojson"
+    ],
+    "fact": "Sie verbindet das Ostchinesische Meer mit dem Japanischen Meer."
+  },
+  {
+    "code": "marine-bass-strait",
+    "name": "Bass-Straße",
+    "kind": "strait",
+    "sourceFeatureIds": [
+      1159117373
+    ],
+    "wikipediaUrl": "https://de.wikipedia.org/wiki/Bass-Straße",
+    "sourceUrls": [
+      "https://de.wikipedia.org/wiki/Bass-Straße",
+      "https://raw.githubusercontent.com/nvkelso/natural-earth-vector/master/geojson/ne_10m_geography_marine_polys.geojson"
+    ],
+    "fact": "Diese Meerenge trennt Tasmanien vom australischen Festland."
+  },
+  {
+    "code": "marine-cook-strait",
+    "name": "Cookstraße",
+    "kind": "strait",
+    "sourceFeatureIds": [
+      1159118281
+    ],
+    "wikipediaUrl": "https://de.wikipedia.org/wiki/Cookstraße",
+    "sourceUrls": [
+      "https://de.wikipedia.org/wiki/Cookstraße",
+      "https://raw.githubusercontent.com/nvkelso/natural-earth-vector/master/geojson/ne_10m_geography_marine_polys.geojson"
+    ],
+    "fact": "Sie trennt die Nordinsel und die Südinsel Neuseelands."
+  },
+  {
+    "code": "marine-torres-strait",
+    "name": "Torresstraße",
+    "kind": "strait",
+    "sourceFeatureIds": [
+      1159118303
+    ],
+    "wikipediaUrl": "https://de.wikipedia.org/wiki/Torres-Straße",
+    "sourceUrls": [
+      "https://de.wikipedia.org/wiki/Torres-Straße",
+      "https://raw.githubusercontent.com/nvkelso/natural-earth-vector/master/geojson/ne_10m_geography_marine_polys.geojson"
+    ],
+    "fact": "Die Meerenge liegt zwischen Australien und Neuguinea."
+  },
+  {
+    "code": "marine-magellan-strait",
+    "name": "Magellanstraße",
+    "kind": "strait",
+    "sourceFeatureIds": [
+      1159118553
+    ],
+    "wikipediaUrl": "https://de.wikipedia.org/wiki/Magellanstraße",
+    "sourceUrls": [
+      "https://de.wikipedia.org/wiki/Magellanstraße",
+      "https://raw.githubusercontent.com/nvkelso/natural-earth-vector/master/geojson/ne_10m_geography_marine_polys.geojson"
+    ],
+    "fact": "Nördlich von Feuerland verbindet sie den Atlantischen und den Pazifischen Ozean.",
+    "coordinates": [
+      -70.8,
+      -53.5
+    ]
+  },
+  {
+    "code": "marine-denmark-strait",
+    "name": "Dänemarkstraße",
+    "kind": "strait",
+    "sourceFeatureIds": [
+      1159119235
+    ],
+    "wikipediaUrl": "https://de.wikipedia.org/wiki/Dänemarkstraße",
+    "sourceUrls": [
+      "https://de.wikipedia.org/wiki/Dänemarkstraße",
+      "https://raw.githubusercontent.com/nvkelso/natural-earth-vector/master/geojson/ne_10m_geography_marine_polys.geojson"
+    ],
+    "fact": "Diese Meerenge liegt zwischen Grönland und Island."
   }
 ]

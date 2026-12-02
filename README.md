@@ -82,7 +82,7 @@ Regionen, Fragenanzahl, automatische Fortsetzung, Rekorde und Fehlerübungen
 funktionieren wie bei **Flüsse finden**. Höhen werden als Näherungswerte angezeigt
 und nicht abgefragt. In **Lernen** bleiben Berge ausgeblendet.
 
-**Ozeane & Meere finden** fragt nach 100 Gewässergebieten: fünf Ozeanen, 70 Meeren sowie 25 großen Buchten und Meeresstraßen. Wähle die
+**Ozeane & Meere finden** fragt nach 110 Gewässergebieten: fünf Ozeanen, 70 Meeren sowie 35 großen Buchten und Meeresstraßen. Wähle die
 zugehörige Wasserfläche. Bei Überlappungen haben Meere Vorrang vor Ozeanen;
 kleinere Meere liegen über größeren. Die Grenzen sind vereinfachte Lernregionen.
 Kleinere Küstengewässer gehören zur jeweils hinterlegten umgebenden Meeresregion. Land und Binnengewässer sind keine Antworten. Atlantik und
@@ -260,7 +260,7 @@ Rekorde erhalten und der Dialog zeigt einen Hinweis.
 
 Enthalten sind 193 UN-Mitglieder sowie Palästina und Vatikanstadt als geografische
 Darstellung des Heiligen Stuhls. Hinzu kommen Kosovo, Taiwan und Westsahara:
-Insgesamt sind 198 Länder und Gebiete im Lernen und in den vier Länderquizmodi auswählbar. Das Flussquiz besitzt einen eigenen Pool mit 38 Flüssen, das Bergquiz einen mit 40 Gipfeln. Dazu kommen 100 Ozeane, Meere, Buchten und Meeresstraßen sowie 30 Seen.
+Insgesamt sind 198 Länder und Gebiete im Lernen und in den vier Länderquizmodi auswählbar. Das Flussquiz besitzt einen eigenen Pool mit 38 Flüssen, das Bergquiz einen mit 40 Gipfeln. Dazu kommen 110 Ozeane, Meere, Buchten und Meeresstraßen sowie 30 Seen.
 Weitere Gebiete dienen als nicht gewerteter Kartenkontext.
 Die Kontinentzuordnung ist eine feste Lernzuordnung, beschrieben
 in [Daten und Quellen](ATTRIBUTION.md).

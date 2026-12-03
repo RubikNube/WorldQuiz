@@ -76,9 +76,9 @@
     "name": "Oranje",
     "continent": "Afrika",
     "lengthKm": 2160,
-    "wikipediaUrl": "https://de.wikipedia.org/wiki/Oranje",
+    "wikipediaUrl": "https://de.wikipedia.org/wiki/Oranje_%28Fluss%29",
     "sourceUrls": [
-      "https://de.wikipedia.org/wiki/Oranje"
+      "https://de.wikipedia.org/wiki/Oranje_%28Fluss%29"
     ],
     "sourceFeatureIds": [
       325,
@@ -91,9 +91,9 @@
     "name": "Limpopo",
     "continent": "Afrika",
     "lengthKm": 1750,
-    "wikipediaUrl": "https://de.wikipedia.org/wiki/Limpopo",
+    "wikipediaUrl": "https://de.wikipedia.org/wiki/Limpopo_%28Fluss%29",
     "sourceUrls": [
-      "https://de.wikipedia.org/wiki/Limpopo"
+      "https://de.wikipedia.org/wiki/Limpopo_%28Fluss%29"
     ],
     "sourceFeatureIds": [
       496

@@ -297,9 +297,9 @@
     "sourceFeatureIds": [
       1159113439
     ],
-    "wikipediaUrl": "https://de.wikipedia.org/wiki/Tonle_Sap",
+    "wikipediaUrl": "https://de.wikipedia.org/wiki/Tonle_Sap_%28See%29",
     "sourceUrls": [
-      "https://de.wikipedia.org/wiki/Tonle_Sap",
+      "https://de.wikipedia.org/wiki/Tonle_Sap_%28See%29",
       "https://raw.githubusercontent.com/nvkelso/natural-earth-vector/master/geojson/ne_10m_lakes.geojson"
     ],
     "continent": "Asien",
@@ -790,9 +790,9 @@
     "sourceFeatureIds": [
       1159127099
     ],
-    "wikipediaUrl": "https://de.wikipedia.org/wiki/Taup%C5%8D_%28See%29",
+    "wikipediaUrl": "https://de.wikipedia.org/wiki/Lake_Taup%C5%8D",
     "sourceUrls": [
-      "https://de.wikipedia.org/wiki/Taup%C5%8D_%28See%29",
+      "https://de.wikipedia.org/wiki/Lake_Taup%C5%8D",
       "https://raw.githubusercontent.com/nvkelso/natural-earth-vector/master/geojson/ne_10m_lakes.geojson"
     ],
     "continent": "Ozeanien",
@@ -820,9 +820,9 @@
       1159127143,
       1159127195
     ],
-    "wikipediaUrl": "https://de.wikipedia.org/wiki/Te_Anau_%28See%29",
+    "wikipediaUrl": "https://de.wikipedia.org/wiki/Lake_Te_Anau",
     "sourceUrls": [
-      "https://de.wikipedia.org/wiki/Te_Anau_%28See%29",
+      "https://de.wikipedia.org/wiki/Lake_Te_Anau",
       "https://raw.githubusercontent.com/nvkelso/natural-earth-vector/master/geojson/ne_10m_lakes.geojson"
     ],
     "continent": "Ozeanien",

@@ -35,7 +35,7 @@ CAPITALS = {
     'CH': ['Bern (Bundesstadt)'], 'IL': ['Jerusalem (Status international umstritten)'],
 }
 NAMES = {'VA': 'Vatikanstadt', 'PS': 'Palästina', 'CZ': 'Tschechien', 'SZ': 'Eswatini', 'CV': 'Kap Verde', 'TL': 'Osttimor'}
-WIKI = {'CD': 'Demokratische Republik Kongo', 'CG': 'Republik Kongo', 'GE': 'Georgien', 'FM': 'Föderierte Staaten von Mikronesien', 'VA': 'Vatikanstadt'}
+WIKI = {'CD': 'Demokratische Republik Kongo', 'CG': 'Republik Kongo', 'GE': 'Georgien', 'FM': 'Föderierte Staaten von Mikronesien', 'VA': 'Vatikanstadt', 'PS': 'Palästina (Staat)', 'TW': 'Republik China (Taiwan)'}
 FACTS = {
     'XK': 'Kosovo erklärte 2008 seine Unabhängigkeit; seine staatliche Anerkennung ist international umstritten.',
     'TW': 'Taiwan besitzt eine eigene Regierung; sein politischer Status ist international umstritten.',

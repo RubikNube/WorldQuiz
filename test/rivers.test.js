@@ -136,6 +136,44 @@ test('Rhein includes Alpine headwaters, Lake Constance, the border course and Du
   assert.equal(path.split('M').filter(Boolean).length, lines.length, 'All sections render without bridging open-water gaps');
 });
 
+test('Nil connects both upstream branches and lake sections to both Mediterranean outlets', async () => {
+  const snapshot = JSON.parse(await read('assets/data/rivers-source.geojson'));
+  const river = rivers.find(r => r.code === 'river-nil');
+  const features = snapshot.features.filter(f => river.sourceFeatureIds.includes(f.id));
+  const lines = features.flatMap(f => f.geometry.type === 'MultiLineString'
+    ? f.geometry.coordinates : [f.geometry.coordinates]);
+  const near = ([lon, lat], [x, y]) => Math.hypot(lon - x, lat - y) < .02;
+  const landmarks = [
+    [33.187266, .428168], // Lake Victoria outlet
+    [37.387218, 11.63227], // Lake Tana outlet
+    [32.490164, 15.634548], // Khartoum confluence
+    [30.398529, 31.443386], // Rosetta mouth
+    [31.844737, 31.525336], // Damietta mouth
+  ];
+  const sections = landmarks.map(point => lines.findIndex(line => line.some(vertex => near(vertex, point))));
+  assert.ok(sections.every(index => index >= 0), 'Both branches, confluence and delta mouths are present');
+  const xy = ([x, y]) => ({ x, y });
+  // Delta branches can join inside another section; tolerate only tiny source seams.
+  const touches = (a, b) => [a[0], a.at(-1)].some(endpoint => b.slice(1).some((end, i) =>
+    distanceToSegment(xy(endpoint), xy(b[i]), xy(end)) < .02));
+  const reached = new Set([sections[0]]), pending = [sections[0]];
+  while (pending.length) {
+    const line = lines[pending.pop()];
+    for (let i = 0; i < lines.length; i++) {
+      if (reached.has(i)) continue;
+      if (touches(line, lines[i]) || touches(lines[i], line)) {
+        reached.add(i);
+        pending.push(i);
+      }
+    }
+  }
+  assert.equal(reached.size, lines.length, 'All source sections form a connected Nile system');
+  const paths = svg.match(/data-river="river-nil"[^>]*><path class="river-line" d="([^"]+)"\/><path class="river-hit" d="([^"]+)"/);
+  assert.ok(paths, 'Visible and selectable Nile paths exist');
+  assert.equal(paths[1], paths[2], 'Visible and selectable courses match');
+  assert.equal(paths[1].split('M').filter(Boolean).length, lines.length, 'Every source section is rendered');
+});
+
 test('offline data generation reproduces committed country, river and mountain artifacts', async t => {
   const directory = await mkdtemp(join(tmpdir(), 'worldquiz-rivers-'));
   t.after(() => rm(directory, { recursive: true, force: true }));

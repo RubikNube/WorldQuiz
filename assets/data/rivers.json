@@ -10,19 +10,32 @@
       "https://raw.githubusercontent.com/nvkelso/natural-earth-vector/master/geojson/ne_10m_rivers_lake_centerlines.geojson"
     ],
     "sourceFeatureIds": [
+      226,
+      261,
+      278,
+      300,
+      315,
       731,
-      732
+      732,
+      844,
+      845,
+      975,
+      1074,
+      1075,
+      1213,
+      1384,
+      1385
     ],
-    "lengthNote": "Mit Quellflüssen; die Karte zeigt den vereinfachten Namenslauf.",
+    "lengthNote": "Mit Quellflüssen; die Karte zeigt Weißen und Blauen Nil mit See-Verbindungen und Deltaarmen.",
     "anchor": [
-      700.26,
-      194.34
+      706.08,
+      228.13
     ],
     "bounds": {
-      "x": 693.65,
-      "y": 164.02,
-      "width": 13.740000000000009,
-      "height": 60.329999999999984
+      "x": 691.31,
+      "y": 158.39,
+      "width": 32.190000000000055,
+      "height": 137.69
     }
   },
   {

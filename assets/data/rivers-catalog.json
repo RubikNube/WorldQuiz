@@ -9,10 +9,23 @@
       "https://de.wikipedia.org/wiki/Nil"
     ],
     "sourceFeatureIds": [
+      226,
+      261,
+      278,
+      300,
+      315,
       731,
-      732
+      732,
+      844,
+      845,
+      975,
+      1074,
+      1075,
+      1213,
+      1384,
+      1385
     ],
-    "lengthNote": "Mit Quellflüssen; die Karte zeigt den vereinfachten Namenslauf."
+    "lengthNote": "Mit Quellflüssen; die Karte zeigt Weißen und Blauen Nil mit See-Verbindungen und Deltaarmen."
   },
   {
     "code": "river-kongo",

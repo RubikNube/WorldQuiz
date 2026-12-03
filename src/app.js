@@ -1,3 +1,4 @@
+import { createMystery, mysteryState, revealMysteryClue, guessMystery, createMysteryRecords, MYSTERY_REVEAL_MS } from './mystery.js';
 import { createSprint, createSprintRecords, sprintRecordLabel } from './sprint.js';
 import { createMistakes } from './mistakes.js';
 import { createProgress } from './progress.js';
@@ -11,7 +12,7 @@ import { nearestCity } from './cities.js';
 import { nearestLake } from './water.js';
 
 const $ = id => document.getElementById(id);
-const names = { learn: 'Lernen', quiz: 'Länder finden', capitals: 'Hauptstädte zuordnen', flags: 'Flaggenquiz', population: 'Einwohnerzahl', river: 'Flüsse finden', mountain: 'Berge finden', marine: 'Ozeane & Meere finden', lake: 'Seen finden', city: 'Berühmte Städte finden', mixed: 'Gemischtes Quiz', sprint: '90-Sekunden-Sprint', correction: 'Fehler & Wiederholen' };
+const names = { mystery: 'Geheimnisvolles Land', learn: 'Lernen', quiz: 'Länder finden', capitals: 'Hauptstädte zuordnen', flags: 'Flaggenquiz', population: 'Einwohnerzahl', river: 'Flüsse finden', mountain: 'Berge finden', marine: 'Ozeane & Meere finden', lake: 'Seen finden', city: 'Berühmte Städte finden', mixed: 'Gemischtes Quiz', sprint: '90-Sekunden-Sprint', correction: 'Fehler & Wiederholen' };
 const regionBounds = {
   Afrika: { x: 465, y: 155, width: 315, height: 310 },
   Asien: { x: 650, y: 25, width: 525, height: 355 },
@@ -23,7 +24,7 @@ const regionBounds = {
 let countries, rivers, mountains, marine, lakes, cities, extraPools, byCode, validCodes, riverCodes, mountainCodes, cityCodes, zoom, svg;
 let mode = 'learn', game = null, selectedCode = null;
 let advanceTimer = null, sprintTimer = null, sprintRecords;
-let savedMistakes;
+let savedMistakes, mysteryRecords;
 let learningProgress;
 let highscores, roundRecord = null, resetTarget = null;
 const number = new Intl.NumberFormat('de-DE', { maximumFractionDigits: 2 });
@@ -148,6 +149,11 @@ function renderRecords() {
     const topicRegion = effectiveRegion(topic);
     const options = allowedCounts(questionPool(topic, topicRegion).length);
     const topicCount = options.includes(count) ? count : options.includes(10) ? 10 : options[0];
+    if (topic === 'mystery') {
+      const best = mysteryRecords.getBest(topicRegion);
+      label.textContent = `${best === null ? 'Dein Rekord: noch keiner' : `Dein Rekord: Serie ${best}`} · ${topicRegion}`;
+      continue;
+    }
     if (topic === 'sprint') {
       const best = sprintRecords.getRecord(topicRegion);
       label.textContent = `${best === null ? 'Dein Rekord: noch keiner' : `Dein Rekord: ${sprintRecordLabel(best)}`} · ${topicRegion} · 90 Sekunden`;
@@ -156,18 +162,22 @@ function renderRecords() {
     const best = highscores.getBest(topic, topicRegion, topicCount);
     label.textContent = `${best === null ? 'Dein Rekord: noch keiner' : `Dein Rekord: ${best}/${topicCount}`} · ${topicRegion} · ${topicCount} Fragen`;
   }
-  $('highscores').hidden = !['quiz', 'capitals', 'flags', 'population', 'river', 'mountain', 'marine', 'lake', 'city', 'mixed', 'sprint'].includes(mode);
+  $('highscores').hidden = !['quiz', 'capitals', 'flags', 'population', 'river', 'mountain', 'marine', 'lake', 'city', 'mixed', 'sprint', 'mystery'].includes(mode);
   const best = highscores.getBest(mode, region, count);
   $('personalBest').textContent = `${best === null ? 'Dein Rekord: noch keiner' : `Dein Rekord: ${best}/${count}`} · ${region} · ${count} Fragen`;
   if (mode === 'sprint') {
     const best = sprintRecords.getRecord(region);
     $('personalBest').textContent = `${best === null ? 'Dein Rekord: noch keiner' : `Dein Rekord: ${sprintRecordLabel(best)}`} · ${region} · 90 Sekunden`;
   }
-  $('highscoreStorage').textContent = (mode === 'sprint' ? sprintRecords.persistent : highscores.persistent)
+  if (mode === 'mystery') {
+    const best = mysteryRecords.getBest(region);
+    $('personalBest').textContent = `${best === null ? 'Dein Rekord: noch keiner' : `Dein Rekord: Serie ${best}`} · ${region}`;
+  }
+  $('highscoreStorage').textContent = (mode === 'mystery' ? mysteryRecords.persistent : mode === 'sprint' ? sprintRecords.persistent : highscores.persistent)
     ? 'Rekorde werden nur in diesem Browser gespeichert.'
     : 'Rekorde bleiben für diese Sitzung erhalten; dauerhaftes Speichern ist nicht verfügbar.';
   const active = Boolean(game && !game.finished);
-  $('resetRecords').disabled = active || !(highscores.hasRecords || sprintRecords.hasRecords);
+  $('resetRecords').disabled = active || !(highscores.hasRecords || sprintRecords.hasRecords || mysteryRecords.hasRecords);
   $('resetRecordsHint').hidden = !active;
 }
 
@@ -181,7 +191,7 @@ function renderMistakes() {
   $('start').disabled = correction && !practiceAvailable();
   $('newRound').disabled = correction && !practiceAvailable();
   $('restart').disabled = correction && !practiceAvailable();
-  $('newRound').textContent = correction ? 'Neue Übungsrunde' : mode === 'sprint' ? 'Erneut spielen' : 'Neue Runde';
+  $('newRound').textContent = correction ? 'Neue Übungsrunde' : ['sprint', 'mystery'].includes(mode) ? 'Erneut spielen' : 'Neue Runde';
   $('restart').textContent = correction ? 'Übung neu starten' : 'Neu starten';
   $('correctionProgress').textContent = game && !game.finished && game.answers[game.index]
     ? game.correctionMessage ?? '' : '';
@@ -192,13 +202,13 @@ function setupRecordReset() {
   function describeReset() {
     $('resetRecordsDescription').textContent = $('resetAllRecords').checked
       ? 'Alle Rekorde für alle Modi, Regionen und Fragenanzahlen in diesem Browser werden gelöscht.'
-      : `Nur der Rekord für ${names[resetTarget.mode]}, ${resetTarget.region}, ${resetTarget.mode === 'sprint' ? '90 Sekunden' : `${resetTarget.count} Fragen`} wird gelöscht.`;
+      : `Nur der Rekord für ${names[resetTarget.mode]}, ${resetTarget.region}, ${resetTarget.mode === 'mystery' ? 'Endlos-Serie' : resetTarget.mode === 'sprint' ? '90 Sekunden' : `${resetTarget.count} Fragen`} wird gelöscht.`;
   }
   $('resetRecords').addEventListener('click', () => {
-    if ((game && !game.finished) || !(highscores.hasRecords || sprintRecords.hasRecords)) return;
+    if ((game && !game.finished) || !(highscores.hasRecords || sprintRecords.hasRecords || mysteryRecords.hasRecords)) return;
     resetTarget = { mode, region: effectiveRegion(), count: Number($('count').value) };
-    const selected = (mode === 'sprint' ? sprintRecords.getBest(resetTarget.region) : highscores.getBest(resetTarget.mode, resetTarget.region, resetTarget.count)) !== null;
-    $('resetSelectedLabel').textContent = `Diesen Rekord: ${names[mode]}, ${resetTarget.region}, ${resetTarget.mode === 'sprint' ? '90 Sekunden' : `${resetTarget.count} Fragen`}`;
+    const selected = (mode === 'mystery' ? mysteryRecords.getBest(resetTarget.region) : mode === 'sprint' ? sprintRecords.getBest(resetTarget.region) : highscores.getBest(resetTarget.mode, resetTarget.region, resetTarget.count)) !== null;
+    $('resetSelectedLabel').textContent = `Diesen Rekord: ${names[mode]}, ${resetTarget.region}, ${resetTarget.mode === 'mystery' ? 'Endlos-Serie' : resetTarget.mode === 'sprint' ? '90 Sekunden' : `${resetTarget.count} Fragen`}`;
     $('resetSelectedRecord').disabled = !selected;
     $('resetSelectedRecord').checked = selected;
     $('resetAllRecords').checked = !selected;
@@ -219,12 +229,12 @@ function setupRecordReset() {
     event.preventDefault();
     if (!resetTarget || !$('resetRecordsDialog').open) return;
     const all = $('resetAllRecords').checked;
-    const success = all ? sprintRecords.resetAll(() => highscores.resetAll()) : resetTarget.mode === 'sprint' ? sprintRecords.reset(resetTarget.region) : highscores.resetRecord(resetTarget.mode, resetTarget.region, resetTarget.count);
+    const success = all ? mysteryRecords.resetAll(() => sprintRecords.resetAll(() => highscores.resetAll())) : resetTarget.mode === 'mystery' ? mysteryRecords.reset(resetTarget.region) : resetTarget.mode === 'sprint' ? sprintRecords.reset(resetTarget.region) : highscores.resetRecord(resetTarget.mode, resetTarget.region, resetTarget.count);
     if (!success) {
       $('resetRecordsError').textContent = 'Die Rekorde konnten nicht zurückgesetzt werden. Bitte versuche es erneut.';
       return;
     }
-    if (all || (game?.mode === resetTarget.mode && game?.region === resetTarget.region && (game?.mode === 'sprint' || game?.questions.length === resetTarget.count))) {
+    if (all || (game?.mode === resetTarget.mode && game?.region === resetTarget.region && (['sprint', 'mystery'].includes(game?.mode) || game?.questions.length === resetTarget.count))) {
       roundRecord = null;
       $('highscoreResult').textContent = '';
     }
@@ -257,7 +267,7 @@ function focusRegion() {
 
 function renderMap() {
   if (!svg) return;
-  const response = game && !game.finished ? game.answers[game.index] : null;
+  const response = game && (!game.finished || game.mode === 'mystery') ? game.answers[game.index] : null;
   const riverView = isRiverView();
   const mountainView = isMountainView();
   const cityView = isCityView();
@@ -281,7 +291,7 @@ function renderMap() {
   svg.querySelectorAll('[data-country]').forEach(el => {
     const code = el.dataset.country;
     const correct = response?.target === code;
-    const wrong = response && !response.correct && response.selected === code;
+    const wrong = (response && !response.correct && response.selected === code) || (questionTopic(game) === 'mystery' && mysteryState(game)?.guesses.includes(code) && code !== response?.target);
     el.classList.toggle('outside', effectiveRegion() !== 'Welt' && byCode.get(code).continent !== effectiveRegion());
     el.classList.toggle('selected', highlightedCode === code && !correct && !wrong);
     el.classList.toggle('correct', Boolean(correct));
@@ -330,7 +340,8 @@ function isCityView() {
     || (['correction', 'mixed', 'sprint'].includes(mode) && (!game || game.finished) && selectedCode?.startsWith('city-'));
 }
 
-function showCountry(code, reveal = false, { scrollToMap = false } = {}) {
+function showCountry(code, reveal = false, { scrollToMap = false, scrollInfo = true } = {}) {
+  if (questionTopic(game) === 'mystery' && !game.answers[game.index]) return;
   if (game?.mode === 'sprint' && !game.finished) return;
   const c = byCode.get(code);
   if (!c) return;
@@ -365,7 +376,7 @@ function showCountry(code, reveal = false, { scrollToMap = false } = {}) {
   if (scrollToMap) {
     $('mapHost').focus({ preventScroll: true });
     revealMap();
-  } else revealCountryInfo();
+  } else if (scrollInfo) revealCountryInfo();
 }
 
 function showRiver(river, reveal = false, { scrollToMap = false } = {}) {
@@ -464,6 +475,7 @@ function renderQuestion() {
   $('next').hidden = true;
   $('instructions').hidden = false;
   $('questionFlagFrame').hidden = true;
+  $('mysteryPanel').hidden = true;
   $('populationChoices').hidden = true;
   $('populationChoices').replaceChildren();
   document.body.classList.toggle('populationQuestion', Boolean(active && questionTopic(game) === 'population'));
@@ -472,8 +484,10 @@ function renderQuestion() {
     $('question').textContent = mode === 'learn' ? 'Welches Land interessiert dich?' : game?.finished ? 'Weiter auf Entdeckungsreise' : mode === 'city' ? 'Welche berühmten Städte kennst du?' : mode === 'marine' ? 'Welche Ozeane und Meere kennst du?' : mode === 'lake' ? 'Welche Seen kennst du?' : mode === 'mountain' ? 'Welche Berge kennst du?' : mode === 'river' ? 'Welche Flüsse kennst du?' : 'Bereit für eine Weltreise?';
     if (mode === 'correction' && !game?.finished) $('question').textContent = practiceAvailable() ? 'Bereit, Fehler zu korrigieren und Gelerntes zu wiederholen?' : `Für jetzt alles geschafft! ${nextReview()}`;
     $('instructions').textContent = mode === 'sprint' ? '90 Sekunden, gemischte Fragen. Treffer: 100 Punkte plus Serienbonus, Fehler: −50 Punkte. Starte den Sprint und schlage deinen Rekord.' : mode === 'city' ? 'Klicke auf einen Stadtpunkt, um Name, Land und Lage zu entdecken. Vergrößere die Karte bei nahen Städten.' : mode === 'marine' ? 'Erkunde die Wasserflächen. Meere haben bei Überlappungen Vorrang vor Ozeanen. Vergrößere die Karte bei kleinen Meeresgebieten. Die Grenzen sind vereinfacht.' : mode === 'lake' ? 'Klicke auf eine Seefläche oder einen kleinen Seepunkt. Vergrößere die Karte bei nahen Seen.' : mode === 'mountain' ? 'Klicke auf einen Berg, um seinen Namen und seine ungefähre Höhe zu erfahren. Vergrößere die Karte bei nahen Gipfeln.' : mode === 'river' ? 'Klicke auf einen Fluss, um seinen Namen und seine ungefähre Länge zu erfahren.' : 'Klicke auf ein Land oder einen kleinen Länderpunkt, um mehr zu erfahren.';
+    if (mode === 'mystery') $('instructions').textContent = 'Errate Länder mit bis zu fünf Hinweisen. Eine falsche Antwort beim letzten Hinweis oder Auflösen beendet die Serie.';
     return;
   }
+  if (questionTopic(game) === 'mystery') { renderMystery(); return; }
   if (game.mode === 'sprint' && game.phase === 'countdown') {
     $('questionTopic').textContent = '90-SEKUNDEN-SPRINT';
     $('question').textContent = 'Gleich geht’s los …';
@@ -542,6 +556,60 @@ function renderQuestion() {
   }
 }
 
+function mysteryClueLabels(country) {
+  const rounded = value => number.format(Number(value.toPrecision(2)));
+  return [`Einwohnerzahl: ca. ${rounded(country.population)} (${country.populationYear})`,
+    `Fläche: ca. ${rounded(country.areaKm2)} km²`, `Kontinent: ${country.continent}`,
+    `Hauptstadt / Regierungssitz: ${country.capitals.join(' · ')}`, 'Flagge:'];
+}
+
+function renderMystery() {
+  const c = currentQuestion(game), state = mysteryState(game), response = game.answers[game.index];
+  if (!state) return;
+  $('questionTopic').classList.toggle('practiceTopic', game.practice);
+  $('instructions').hidden = Boolean(response);
+  $('questionTopic').textContent = game.practice ? 'GEHEIMNISVOLLES LAND · ÜBUNG · OHNE WERTUNG' : 'GEHEIMNISVOLLES LAND';
+  $('question').textContent = 'Welches Land suchen wir?';
+  $('instructions').textContent = 'Wähle ein Land auf der Karte oder decke einen weiteren Hinweis auf.';
+  $('mysteryPanel').hidden = false;
+  $('quizStats').hidden = true;
+  $('mysteryStats').textContent = game.practice ? `Frage ${game.index + 1}/${game.questions.length}` : `Serie: ${game.streak} · ${game.points} Punkte`;
+  const clues = mysteryClueLabels(c);
+  const list = $('mysteryClues');
+  if (list.dataset.question !== `${game.index}:${c.code}` || state.clues < list.children.length) {
+    list.replaceChildren(); list.dataset.question = `${game.index}:${c.code}`;
+  }
+  for (let i = list.children.length; i < state.clues; i++) {
+    const li = document.createElement('li'); li.textContent = clues[i];
+    if (i === 4) {
+      const flag = document.createElement('img'); flag.src = c.flag; flag.alt = 'Flagge des gesuchten Landes'; flag.className = 'mistakeFlag';
+      const fallback = document.createElement('span'); fallback.textContent = 'Flagge nicht verfügbar'; fallback.hidden = true;
+      flag.addEventListener('error', () => { flag.hidden = true; fallback.hidden = false; });
+      li.append(flag, fallback);
+    }
+    list.append(li);
+  }
+  $('mysteryReward').textContent = response ? `${response.points} Punkte erhalten` : `Noch ${6 - state.clues} ${state.clues === 5 ? 'Punkt' : 'Punkte'} möglich`;
+  $('mysteryHint').disabled = Boolean(response) || state.clues === 5;
+  $('mysteryGiveUp').disabled = Boolean(response);
+  $('next').hidden = !response;
+  $('next').textContent = game.practice && game.index === game.questions.length - 1 ? 'Ergebnis ansehen' : 'Weiter';
+  if (response) {
+    $('feedback').className = response.correct ? 'good' : 'bad';
+    $('feedback').textContent = `${response.correct ? 'Richtig!' : 'Auflösung:'} ${c.name}.`;
+  }
+}
+
+function submitMystery(code, giveUp = false) {
+  const result = guessMystery(game, code, validCodes, giveUp);
+  if (result === 'resolved') handleAnswer();
+  else if (result === 'clue') {
+    renderMystery(); renderMap();
+    $('feedback').className = 'bad';
+    $('feedback').textContent = `${byCode.get(code).name} ist es nicht. Ein weiterer Hinweis ist aufgedeckt.`;
+  }
+}
+
 function renderCorrectionSummary() {
   const correction = game.mode === 'correction';
   $('correctionSummary').textContent = correction ? `${game.clearedCount} Fragen korrigiert. ${game.reviewedCount} erfolgreiche Wiederholungen, davon ${game.graduatedCount} abgeschlossen und aus der Liste entfernt. ${reviewCounts()}.${practiceAvailable() ? '' : ` ${nextReview()}`}` : '';
@@ -565,6 +633,7 @@ function renderResults() {
     const target = byCode.get(a.target);
     text.textContent = topic === 'population'
       ? `Deine Antwort: ${populationLabel(a.selectedPopulation)} · Richtig: ${populationLabel(roundedPopulation(target.population))} Einwohner (${target.populationYear})`
+      : topic === 'mystery' ? `${a.gaveUp ? 'Aufgelöst' : 'Nicht gelöst'} · ${a.clues}/5 Hinweise · Versuche: ${a.guesses.map(code => byCode.get(code).name).join(', ') || 'keine'} · Richtig: ${target.name}`
       : `Deine Antwort: ${byCode.get(a.selected).name} · Richtig: ${target.name}`;
     if (topic === 'capitals') text.textContent += ` · Hauptstadt / Regierungssitz: ${byCode.get(a.target).capitals.join(' · ')}`;
     if (topic === 'flags') {
@@ -575,6 +644,17 @@ function renderResults() {
       li.append(flag);
     }
     li.append(button, text);
+    if (topic === 'mystery') {
+      const clues = document.createElement('ol');
+      for (const label of mysteryClueLabels(target).slice(0, a.clues)) {
+        const clue = document.createElement('li'); clue.textContent = label; clues.append(clue);
+      }
+      if (a.clues === 5) {
+        const flag = document.createElement('img'); flag.src = target.flag; flag.alt = `Flagge von ${target.name}`; flag.className = 'mistakeFlag';
+        clues.lastElementChild.append(flag);
+      }
+      li.append(clues);
+    }
     return li;
   }));
   $('retry').hidden = correction || !wrong.length;
@@ -586,6 +666,13 @@ function renderResults() {
     $('resultTitle').textContent = `${game.points} Punkte`;
     $('resultMessage').textContent = `${score(game)} von ${game.answers.length} richtig · Genauigkeit: ${game.answers.length ? Math.round(score(game) / game.answers.length * 100) : 0} % · Längste Serie: ${game.longestStreak}`;
     $('perfect').hidden = !game.answers.length || Boolean(wrong.length);
+    $('newRound').textContent = 'Erneut spielen';
+  }
+  if (game.mode === 'mystery' && !game.practice) {
+    $('resultTitle').textContent = `Serie: ${game.streak} Länder`;
+    $('resultMessage').textContent = `${game.points} Punkte · ${game.streak} Länder gelöst. Die Serie ist beendet.`;
+    const labels = { first: 'Erster Rekord', improved: 'Neuer Rekord', tied: 'Rekord eingestellt', lower: 'Dein Rekord' };
+    $('highscoreResult').textContent = roundRecord ? `${labels[roundRecord.kind]}: Serie ${roundRecord.best}` : '';
     $('newRound').textContent = 'Erneut spielen';
   }
   if (game.practice && !correction && !wrong.length) $('resultMessage').textContent = 'Alle Fehler geschafft!';
@@ -604,7 +691,7 @@ function startRound(practiceGame = null) {
   stopSprint();
   cancelAdvance();
   launch();
-  game = mode === 'sprint' ? createSprint(eligibleCountries(countries, effectiveRegion()), eligibleCountries(rivers, effectiveRegion()), eligibleCountries(mountains, effectiveRegion()), { marine: effectiveRegion() === 'Welt' ? marine : [], lake: eligibleCountries(lakes, effectiveRegion()), city: eligibleCountries(cities, effectiveRegion()) }) : mode === 'correction' ? practiceGame || createCorrectionGame(countries, references, Math.random, rivers, mountains, extraPools)
+  game = mode === 'mystery' && !practiceGame ? createMystery(eligibleCountries(countries, effectiveRegion())) : mode === 'sprint' ? createSprint(eligibleCountries(countries, effectiveRegion()), eligibleCountries(rivers, effectiveRegion()), eligibleCountries(mountains, effectiveRegion()), { marine: effectiveRegion() === 'Welt' ? marine : [], lake: eligibleCountries(lakes, effectiveRegion()), city: eligibleCountries(cities, effectiveRegion()) }) : mode === 'correction' ? practiceGame || createCorrectionGame(countries, references, Math.random, rivers, mountains, extraPools)
     : practiceGame || (mode === 'mixed'
       ? createMixedGame(eligibleCountries(countries, $('continent').value), eligibleCountries(rivers, $('continent').value), Number($('count').value), Math.random, eligibleCountries(mountains, $('continent').value), { marine: $('continent').value === 'Welt' ? marine : [], lake: eligibleCountries(lakes, $('continent').value), city: eligibleCountries(cities, $('continent').value) })
       : createGame(questionPool(mode, $('continent').value), Number($('count').value), Math.random, false, mode));
@@ -634,9 +721,9 @@ function chooseMode(nextMode) {
     el.classList.toggle('selected', el.dataset.mode === mode);
     el.setAttribute('aria-pressed', String(el.dataset.mode === mode));
   });
-  $('countField').hidden = ['learn', 'correction', 'sprint'].includes(mode);
+  $('countField').hidden = ['learn', 'correction', 'sprint', 'mystery'].includes(mode);
   $('regionField').hidden = ['correction', 'marine'].includes(mode);
-  $('autoLabel').hidden = ['learn', 'sprint'].includes(mode);
+  $('autoLabel').hidden = ['learn', 'sprint', 'mystery'].includes(mode);
   $('start').textContent = mode === 'learn' ? 'Karte erkunden' : mode === 'correction' ? 'Übung starten' : mode === 'sprint' ? 'Sprint starten' : 'Quiz starten';
   closeInfo();
   updateCounts();
@@ -649,6 +736,11 @@ function selectCountry(code) {
   if (isRiverView() || isMountainView() || isCityView() || waterTopic()) return;
   if (questionTopic(game) === 'population') {
     if (game.answers[game.index]) showCountry(code);
+    return;
+  }
+  if (questionTopic(game) === 'mystery') {
+    if (game.answers[game.index]) { showCountry(code); return; }
+    submitMystery(code);
     return;
   }
   const submitted = answer(game, code, validCodes);
@@ -697,7 +789,22 @@ function handleAnswer() {
     if (['reviewed', 'graduated'].includes(progress?.transition)) game.reviewedCount++;
     if (progress?.transition === 'graduated') game.graduatedCount++;
   }
+  if (game.mode === 'mystery' && !game.practice && game.phase === 'failed') {
+    game.finished = true;
+    roundRecord = mysteryRecords.record(game);
+    learningProgress.recordCompletedRound(game);
+    renderQuestion(); renderMap(); renderResults();
+    showCountry(game.answers.at(-1).target, false, { scrollInfo: false });
+    $('results').scrollIntoView({ block: 'nearest' });
+    $('newRound').focus({ preventScroll: true });
+    return;
+  }
   renderQuestion();
+  if (questionTopic(game) === 'mystery') {
+    showCountry(currentQuestion(game).code, false, { scrollInfo: false });
+    if (game.mode === 'mystery' && !game.practice) advanceTimer = window.setTimeout(advanceQuestion, MYSTERY_REVEAL_MS);
+    return;
+  }
   if (game.mode === 'sprint') {
     renderMap();
     updateSprint();
@@ -721,7 +828,9 @@ function cancelAdvance() {
 function advanceQuestion() {
   if (game?.mode === 'sprint') return;
   cancelAdvance();
-  if (!nextQuestion(game)) return;
+  if (game?.mode === 'mystery' && !game.practice) {
+    if (!game.nextCountry()) return;
+  } else if (!nextQuestion(game)) return;
   if (game.finished) {
     roundRecord = highscores.recordCompletedRound(game);
     learningProgress.recordCompletedRound(game);
@@ -794,6 +903,7 @@ async function initialize() {
   cityCodes = new Set(cities.map(c => c.code));
   extraPools = { marine, lake: lakes, city: cities };
   sprintRecords = createSprintRecords();
+  mysteryRecords = createMysteryRecords();
   highscores = createHighscores(countries, undefined, rivers, mountains, extraPools);
   savedMistakes = createMistakes(countries, undefined, rivers, mountains, Date.now, extraPools);
   setupRecordReset();
@@ -857,6 +967,8 @@ async function initialize() {
       feature.dispatchEvent(new MouseEvent('click', { bubbles: true }));
     }
   });
+  $('mysteryHint').addEventListener('click', () => { if (revealMysteryClue(game)) renderMystery(); });
+  $('mysteryGiveUp').addEventListener('click', () => submitMystery(null, true));
   $('questionFlag').addEventListener('error', () => { $('questionFlag').hidden = true; $('questionFlagFallback').hidden = false; });
   $('flag').addEventListener('error', () => { $('flag').hidden = true; $('flagFallback').hidden = false; });
   document.querySelectorAll('[data-mode]').forEach(el => el.addEventListener('click', () => chooseMode(el.dataset.mode)));
@@ -876,6 +988,12 @@ async function initialize() {
   $('restart').addEventListener('click', () => startRound(mode !== 'correction' && game.practice ? createGame(game.questions, game.questions.length, Math.random, true, mode) : null));
   $('newRound').addEventListener('click', () => startRound());
   $('retry').addEventListener('click', () => {
+    if (game.mode === 'mystery') {
+      const refs = [{ topic: 'mystery', code: game.answers.at(-1).target }];
+      chooseMode('correction');
+      startRound(createCorrectionGame(countries, refs, Math.random, rivers, mountains, extraPools));
+      return;
+    }
     if (game.mode === 'sprint') {
       const refs = [...new Map(mistakes(game).map(a => [`${a.topic}:${a.target}`, { topic: a.topic, code: a.target }])).values()].slice(0, 10);
       chooseMode('correction');

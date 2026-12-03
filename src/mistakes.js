@@ -13,7 +13,7 @@ export function createMistakes(countries, storageProvider = () => globalThis.loc
   const entries = new Map();
   const recorded = new WeakSet();
   const validTarget = entry => entry && (extraCodes.has(entry.topic) ? extraCodes.get(entry.topic).has(entry.code) : entry.topic === 'mountain' ? mountainCodes.has(entry.code) : entry.topic === 'river' ? riverCodes.has(entry.code)
-    : ['quiz', 'capitals', 'flags', 'population'].includes(entry.topic) && codes.has(entry.code));
+    : ['quiz', 'capitals', 'flags', 'population', 'mystery'].includes(entry.topic) && codes.has(entry.code));
   const valid = entry => validTarget(entry) && (entry.status === 'correction'
     ? entry.streak === 0 || entry.streak === 1
     : entry.status === 'review' && Number.isInteger(entry.stage) && entry.stage >= 0

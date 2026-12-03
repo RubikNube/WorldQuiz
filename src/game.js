@@ -92,7 +92,7 @@ export function createCorrectionGame(countries, references, random = Math.random
   if (!references.length || references.length > 10
     || new Set(references.map(q => `${q.topic}:${q.code}`)).size !== references.length
     || references.some(q => ['marine', 'lake', 'city'].includes(q.topic) ? !extraTargets[q.topic]?.has(q.code) : q.topic === 'mountain' ? !byMountain.has(q.code) : q.topic === 'river' ? !byRiver.has(q.code)
-      : !['quiz', 'capitals', 'flags', 'population'].includes(q.topic) || !byCode.has(q.code))) {
+      : !['quiz', 'capitals', 'flags', 'population', 'mystery'].includes(q.topic) || !byCode.has(q.code))) {
     throw new RangeError('Ungültige Fehlerauswahl');
   }
   return {
@@ -105,7 +105,7 @@ export function createCorrectionGame(countries, references, random = Math.random
 }
 
 export function answer(game, code, validCodes) {
-  if (!game || game.finished || (game.canAnswer && !game.canAnswer()) || questionTopic(game) === 'population'
+  if (!game || game.finished || (game.canAnswer && !game.canAnswer()) || ['population', 'mystery'].includes(questionTopic(game))
     || game.answers.length > game.index || !validCodes.has(code)) return false;
   const target = currentQuestion(game);
   // A valid code from the other map layer must never submit an answer.

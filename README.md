@@ -127,6 +127,34 @@ Rekorde funktionieren wie gewohnt. Fehler werden unter dem jeweiligen Thema
 gespeichert; **Fehler wiederholen** behält Thema und Ziel der verfehlten Fragen bei
 und erhält keine Rekordwertung.
 
+**Geheimnisvolles Land** ist eine endlose Hinweisrunde. Errate Länder auf der
+Karte und baue deine Serie aus. Die Hinweise erscheinen nacheinander:
+Einwohnerzahl mit Bezugsjahr, ungefähre Fläche, Kontinent, Hauptstädte / Regierungssitze
+und schließlich die Flagge. **Nächster Hinweis** deckt freiwillig mehr auf.
+Je nach Hinweisstufe bringt ein gelöstes Land 5, 4, 3, 2 oder 1 Punkt.
+Eine falsche Auswahl vor dem letzten Hinweis deckt den nächsten Hinweis auf;
+bereits verworfene Länder können nicht erneut geraten werden.
+
+Jedes gelöste Land verlängert die Serie um eins. Nach 1,2 Sekunden Auflösung
+folgt automatisch das nächste Land. Eine falsche Antwort beim letzten Hinweis
+oder **Auflösen** beendet die Serie. Es gibt kein Zeitlimit. Alle Länder der
+gewählten Region kommen vor, bevor sie erneut gemischt werden; direkt aufeinanderfolgende
+Wiederholungen werden vermieden. Fragenanzahl und Weiter-Automatik entfallen.
+Das Öffnen des Lernfortschritts stoppt die automatische Fortsetzung;
+danach kannst du mit **Weiter** fortfahren.
+
+Der persönliche Rekord ist die längste beendete Serie pro Region; Punkte sind
+zusätzlich sichtbar und entscheiden keinen Gleichstand. Neustart, Regionswechsel,
+Moduswechsel und Neuladen brechen die Serie ohne Rekord ab. Abgeschlossene Antworten
+bleiben im Lernfortschritt gespeichert; unbeantwortete Länder zählen nicht.
+Auch nach falschen Versuchen gilt ein später gelöstes Land als richtig.
+Nur ein endgültig nicht gelöstes oder aufgelöstes Land kommt als eigenes Thema
+in **Fehler & Wiederholen**. Dort und über **Fehler wiederholen** wird es mit
+denselben Hinweisen in einer normalen, endlichen Übung gespielt, ohne Serienrekord
+und ohne automatische Fortsetzung. Vorhandene Fehler- und Wiederholungsregeln gelten.
+Der Modus funktioniert offline; Rekorde können wie gewohnt zurückgesetzt werden.
+In **Gemischtes Quiz** und **90-Sekunden-Sprint** ist dieses Thema nicht enthalten.
+
 **90-Sekunden-Sprint** ist eine gemischte Runde gegen die Uhr. Nach drei Sekunden
 Startcountdown bleiben 90 Sekunden für möglichst viele Antworten. Ein Treffer
 bringt 100 Punkte und pro vorherigem Treffer der laufenden Serie 25 Bonuspunkte
@@ -160,7 +188,7 @@ Neuladen beginnt von vorn. Gespeicherte Fehler bleiben erhalten.
 ## Fehler & Wiederholen
 
 **Fehler & Wiederholen** speichert falsch beantwortete Fragen aus **Länder finden**,
-**Hauptstädte zuordnen**, **Flaggenquiz**, **Einwohnerzahl**, **Flüsse finden**, **Berge finden**, **Ozeane & Meere finden**, **Seen finden**, **Berühmte Städte finden**, **Gemischtes Quiz** und ihren Fehlerübungen sofort in diesem Browser. Die
+**Hauptstädte zuordnen**, **Flaggenquiz**, **Einwohnerzahl**, **Flüsse finden**, **Berge finden**, **Ozeane & Meere finden**, **Seen finden**, **Berühmte Städte finden**, **Geheimnisvolles Land**, **Gemischtes Quiz** und ihren Fehlerübungen sofort in diesem Browser. Die
 Themenkarte zeigt offene Fehler und fällige Wiederholungen getrennt. Länder-, Hauptstadt-, Flaggen- und Einwohnerfragen zum
 selben Land zählen getrennt. Fluss-, Berg-, Stadt- und Gewässerfragen werden pro Ziel gespeichert. Der Modus wird über die Modusauswahl aktiviert;
 **Fehler wiederholen** übt weiterhin nur die Fehler der letzten Runde.
@@ -182,7 +210,7 @@ tatsächlichen richtigen Antwort berechnet, auch bei verspäteten Wiederholungen
 Die Geräteuhr bestimmt die Fälligkeit. Es gibt keine Benachrichtigungen.
 
 Eine Übungsrunde mischt weltweit bis zu zehn unterschiedliche Fragen aus allen
-neun Quizthemen. Offene Fehler ohne richtige Antwort haben Vorrang, danach folgen
+zehn Quizthemen. Offene Fehler ohne richtige Antwort haben Vorrang, danach folgen
 Fehler mit einer richtigen Antwort und anschließend die ältesten fälligen
 Wiederholungen. Gleichstände und die Reihenfolge im ausgewählten Fragensatz sind
 zufällig. Region und Fragenanzahl sind in diesem Modus ausgeblendet.
@@ -214,16 +242,18 @@ Thema und Region lassen sich unabhängig von den Quizeinstellungen filtern.
 Die Übersicht zeigt richtige Antworten insgesamt und in den letzten 100 Antworten,
 die Anzahl normaler und Übungsantworten sowie die Abdeckung nach Thema und Kontinent.
 Abdeckung zählt unterschiedliche ausprobierte Fragen, nicht beherrschte Inhalte:
-Land, Hauptstadt, Flagge und Einwohnerzahl desselben Landes zählen jeweils einzeln.
+Land, Hauptstadt, Flagge, Einwohnerzahl und Geheimnisvolles Land desselben Landes zählen jeweils einzeln.
 Die Kontinentzuordnung folgt dem Ziel der Frage, auch in weltweiten und gemischten Runden. Ozeane und Meere zählen ausschließlich weltweit und nach Thema; sie erscheinen nicht in den Kontinentstatistiken.
 
 Jede erste gültige Antwort zählt sofort, einschließlich Fehlerübungen und später
-abgebrochener Runden. Weitere Kartenklicks zählen nicht. Ein Neustart erzeugt neue
+abgebrochener Runden. In Geheimnisvolles Land zählt die Auflösung eines Landes
+als eine Antwort; einzelne Fehlversuche und Hinweise zählen nicht zusätzlich. Weitere Kartenklicks zählen nicht. Ein Neustart erzeugt neue
 Versuche; bisherige Antworten bleiben erfasst. Die Rundenliste zeigt bis zu 20
 passende abgeschlossene Runden aus den letzten 100, mit Datum, Region und Ergebnis.
 Gemischte Runden und Korrekturübungen erscheinen unter ihren enthaltenen Themen,
 zeigen aber das gesamte Rundenergebnis. Der Regionsfilter bezieht sich bei Runden
-auf die gewählte Rundenregion. Eine Runde ist erst nach **Ergebnis ansehen** abgeschlossen.
+auf die gewählte Rundenregion. Eine Runde ist erst nach **Ergebnis ansehen** abgeschlossen; eine Serie in
+Geheimnisvolles Land endet direkt mit dem endgültigen Fehler oder Auflösen.
 
 **Offene Fehler** zeigt den Korrekturfortschritt; **Geplante Wiederholungen** zeigt
 Termine, Fälligkeit und die Anzahl bereits geschaffter Wiederholungen. Beide Listen

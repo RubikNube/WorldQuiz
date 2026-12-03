@@ -1,6 +1,6 @@
 import { CONTINENTS, currentQuestion, questionTopic } from './game.js';
 
-export const PROGRESS_TOPICS = ['quiz', 'capitals', 'flags', 'population', 'river', 'mountain', 'marine', 'lake', 'city'];
+export const PROGRESS_TOPICS = ['quiz', 'capitals', 'flags', 'population', 'river', 'mountain', 'marine', 'lake', 'city', 'mystery'];
 const KEY = 'worldQuizProgress';
 const integer = n => Number.isSafeInteger(n) && n >= 0;
 const timestamp = n => integer(n) && n <= 8640000000000000;

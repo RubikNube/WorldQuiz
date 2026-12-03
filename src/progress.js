@@ -1,27 +1,33 @@
+import { legacyCatalog } from './topic-catalog.js';
+import { TOPICS } from './topics.js';
 import { CONTINENTS, currentQuestion, questionTopic } from './game.js';
 
-export const PROGRESS_TOPICS = ['quiz', 'capitals', 'flags', 'population', 'river', 'mountain', 'marine', 'lake', 'city', 'mystery'];
+export const PROGRESS_TOPICS = Object.keys(TOPICS);
 const KEY = 'worldQuizProgress';
 const integer = n => Number.isSafeInteger(n) && n >= 0;
 const timestamp = n => integer(n) && n <= 8640000000000000;
 
+/** Prefer { catalog, storageProvider, clock }; positional arguments remain compatible. */
 export function createProgress(countries, storageProvider = () => globalThis.localStorage, rivers = [], mountains = [], clock = Date.now, extraPools = {}) {
-  const targets = new Map(PROGRESS_TOPICS.map(topic => [topic, new Map(
-    (extraPools[topic] ?? (['marine', 'lake', 'city'].includes(topic) ? [] : topic === 'river' ? rivers : topic === 'mountain' ? mountains : countries)).map(target => [target.code, target]))]));
-  const validTarget = (topic, code) => targets.get(topic)?.has(code);
+  const options = countries?.catalog ? countries : null;
+  const catalog = options?.catalog ?? legacyCatalog(countries, rivers, mountains, extraPools);
+  storageProvider = options?.storageProvider ?? storageProvider;
+  clock = options?.clock ?? clock;
+  const topicIds = catalog.topics.map(t => t.id);
+  const validTarget = (topic, code) => catalog.valid(topic, code);
   let entries = new Map(), buckets = new Map(), rounds = [], sequence = 0;
   const answered = new WeakSet(), completed = new WeakSet();
   let storage, persistent = true;
   const validEvent = e => e && validTarget(e.topic, e.code) && typeof e.correct === 'boolean'
     && typeof e.practice === 'boolean' && timestamp(e.at) && integer(e.sequence);
-  const validRound = r => r && ['mixed', 'correction', 'sprint', ...PROGRESS_TOPICS].includes(r.mode)
+  const validRound = r => r && ['mixed', 'correction', 'sprint', ...topicIds].includes(r.mode)
     && ['Welt', ...CONTINENTS].includes(r.region) && typeof r.practice === 'boolean'
     && timestamp(r.at) && integer(r.sequence) && integer(r.total) && r.total > 0
     && integer(r.correct) && r.correct <= r.total && Array.isArray(r.topics) && r.topics.length > 0
-    && r.topics.every(topic => PROGRESS_TOPICS.includes(topic));
+    && r.topics.every(topic => topicIds.includes(topic));
   const newest = (a, b) => b.sequence - a.sequence;
   function addEvent(event) {
-    const key = `${targets.get(event.topic).get(event.code).continent ?? 'Welt'}:${event.topic}`;
+    const key = `${catalog.get(event.topic, event.code).continent ?? 'Welt'}:${event.topic}`;
     buckets.set(key, [event, ...(buckets.get(key) ?? [])].sort(newest).slice(0, 100));
   }
   try {
@@ -59,7 +65,7 @@ export function createProgress(countries, storageProvider = () => globalThis.loc
   }
   function matches(topic, code, filter) {
     return (!filter.topic || filter.topic === topic)
-      && (!filter.region || filter.region === 'Welt' || targets.get(topic).get(code).continent === filter.region);
+      && (!filter.region || filter.region === 'Welt' || catalog.get(topic, code).continent === filter.region);
   }
   return {
     get persistent() { return persistent; },
@@ -84,7 +90,7 @@ export function createProgress(countries, storageProvider = () => globalThis.loc
         ? game.questions.slice(0, game.answers.length) : game?.questions;
       if (!game || !game.finished || completed.has(game) || !Array.isArray(questions)
         || !questions.length || !Array.isArray(game.answers) || game.answers.length !== questions.length
-        || !['mixed', 'correction', 'sprint', ...PROGRESS_TOPICS].includes(game.mode)
+        || !['mixed', 'correction', 'sprint', ...topicIds].includes(game.mode)
         || !['Welt', ...CONTINENTS].includes(game.region)
         || questions.some((q, index) => !validTarget(questionTopic(game, q), q.code)
           || game.answers[index]?.target !== q.code || typeof game.answers[index]?.correct !== 'boolean')) return false;
@@ -101,7 +107,7 @@ export function createProgress(countries, storageProvider = () => globalThis.loc
       const selected = [...entries.values()].filter(e => matches(e.topic, e.code, filter));
       const recent = [...buckets.values()].flat().filter(e => matches(e.topic, e.code, filter)).sort(newest).slice(0, 100);
       let available = 0;
-      for (const [topic, pool] of targets) for (const code of pool.keys()) if (matches(topic, code, filter)) available++;
+      for (const topic of topicIds) for (const { code } of catalog.pool(topic)) if (matches(topic, code, filter)) available++;
       const attempts = selected.reduce((n, e) => n + e.attempts, 0);
       const practice = selected.reduce((n, e) => n + e.practice, 0);
       return { attempts, correct: selected.reduce((n, e) => n + e.correct, 0), practice, normal: attempts - practice,

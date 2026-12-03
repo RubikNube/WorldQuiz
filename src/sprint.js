@@ -4,9 +4,16 @@ export const SPRINT_DURATION = 90_000;
 
 // Every target is used once per cycle; interleave topics for short runs too.
 export function createSprint(countries, rivers, mountains, extraPools, random = Math.random, clock = Date.now) {
-  const total = countries.length + rivers.length + mountains.length + Object.values(extraPools).flat().length;
+  const options = countries?.catalog ? countries : null;
+  if (options) {
+    random = options.random ?? random;
+    clock = options.clock ?? clock;
+  }
+  const total = options ? options.catalog.pool('sprint', options.region ?? 'Welt').length
+    : countries.length + rivers.length + mountains.length + Object.values(extraPools).flat().length;
   function batch() {
-    const mixed = createMixedGame(countries, rivers, total, random, mountains, extraPools);
+    const mixed = options ? createMixedGame({ ...options, count: total, random, mode: 'sprint' })
+      : createMixedGame(countries, rivers, total, random, mountains, extraPools);
     const pools = new Map();
     for (const q of mixed.questions) {
       if (!pools.has(q.topic)) pools.set(q.topic, []);

@@ -1,23 +1,24 @@
+import { legacyCatalog } from './topic-catalog.js';
 import { CONTINENTS, eligibleCountries, allowedCounts, score } from "./game.js";
 
 const STORAGE_KEY = "worldQuizHighscores";
 
 // Each topic's data determines its valid round sizes for each region.
+/** Prefer { catalog, storageProvider }; positional arguments remain compatible. */
 export function createHighscores(countries, storageProvider = () => globalThis.localStorage, rivers = [], mountains = [], extraPools = {}) {
-  const counts = new Map(['Welt', ...CONTINENTS].map(region =>
-    [region, allowedCounts(eligibleCountries(countries, region).length)]));
-  const riverCounts = new Map(['Welt', ...CONTINENTS].map(region =>
-    [region, allowedCounts(eligibleCountries(rivers, region).length).filter(n => n > 0)]));
-  const mountainCounts = new Map(['Welt', ...CONTINENTS].map(region =>
-    [region, allowedCounts(eligibleCountries(mountains, region).length).filter(n => n > 0)]));
+  const options = countries?.catalog ? countries : null;
+  const catalog = options?.catalog ?? legacyCatalog(countries, rivers, mountains, extraPools);
+  storageProvider = options?.storageProvider ?? storageProvider;
+  countries = catalog.collection('country');
+  rivers = catalog.collection('river');
+  mountains = catalog.collection('mountain');
+  extraPools = catalog.featurePools();
+  delete extraPools.river; delete extraPools.mountain;
   const legacyMarineCounts = [20, 99, 100].filter(n => n <= (extraPools.marine?.length ?? 0));
-  const extraCounts = Object.fromEntries(['marine', 'lake', 'city'].map(topic => [topic, new Map(['Welt', ...CONTINENTS].map(region =>
-    [region, [...new Set([...allowedCounts(eligibleCountries(extraPools[topic] ?? [], region).length),
-      ...(topic === 'marine' && region === 'Welt' ? legacyMarineCounts : [])])].filter(n => n > 0)]))]));
   const mixedCounts = new Map(['Welt', ...CONTINENTS].map(region => {
     const previousTotal = eligibleCountries(countries, region).length + eligibleCountries(rivers, region).length;
     // Retain records for the former "Alle" size when loading or resetting storage.
-    return [region, [...new Set([...allowedCounts(previousTotal),
+    return [region, [...new Set([...catalog.counts('mixed', region), ...allowedCounts(previousTotal),
       ...allowedCounts(previousTotal + eligibleCountries(mountains, region).length),
       ...(region === 'Welt' ? legacyMarineCounts.flatMap(n => {
         const total = previousTotal + mountains.length + (extraPools.lake?.length ?? 0) + n;
@@ -27,8 +28,12 @@ export function createHighscores(countries, storageProvider = () => globalThis.l
       ...allowedCounts(previousTotal + eligibleCountries(mountains, region).length + eligibleCountries(Object.values(extraPools).flat(), region).length)])].filter(n => n > 0)];
   }));
   function validRecord(mode, region, count, points) {
-    return ['quiz', 'capitals', 'flags', 'population', 'river', 'mountain', 'marine', 'lake', 'city', 'mixed'].includes(mode)
-      && (extraCounts[mode] ?? (mode === 'mixed' ? mixedCounts : mode === 'mountain' ? mountainCounts : mode === 'river' ? riverCounts : counts)).get(region)?.includes(count)
+    const counts = mode === 'mixed' ? mixedCounts.get(region) : catalog.counts(mode, region);
+    const compatible = mode === 'marine' && region === 'Welt' && legacyMarineCounts.includes(count);
+    return (mode === 'mixed' || catalog.definition(mode)?.records)
+      && ['Welt', ...CONTINENTS].includes(region)
+      && (!catalog.definition(mode)?.worldwide || region === 'Welt')
+      && (counts?.includes(count) || compatible)
       && Number.isInteger(points) && points >= 0 && points <= count;
   }
   const records = new Map();

@@ -1,3 +1,5 @@
+import { TOPICS } from './topics.js';
+
 export const CONTINENTS = ['Afrika', 'Asien', 'Europa', 'Nordamerika', 'Südamerika', 'Ozeanien'];
 
 export function eligibleCountries(countries, continent = 'Welt') {
@@ -42,16 +44,21 @@ export function createGame(countries, count, random = Math.random, practice = fa
 }
 
 export function createMixedGame(countries, rivers, count, random = Math.random, mountains = [], extraPools = {}) {
-  const extras = Object.values(extraPools).flat();
-  const total = countries.length + rivers.length + mountains.length + extras.length;
-  if (!Number.isInteger(count) || count < 1 || count > total) {
-    throw new RangeError('Ungültige Fragenanzahl');
+  let featurePools, countryTopics;
+  if (countries?.catalog) {
+    const { catalog, region = 'Welt', mode = 'mixed', count: requestedCount, random: rng = Math.random } = countries;
+    countryTopics = catalog.topics.filter(t => t.kind === 'country' && t[mode]).map(t => t.id);
+    countries = countryTopics.length ? catalog.pool(countryTopics[0], region) : [];
+    featurePools = catalog.featurePools(region, mode);
+    count = requestedCount; random = rng;
+  } else {
+    featurePools = { river: rivers, mountain: mountains, ...extraPools };
+    countryTopics = Object.values(TOPICS).filter(t => t.kind === 'country' && t.mixed).map(t => t.id);
   }
-  if (new Set([...countries, ...rivers, ...mountains, ...extras].map(q => q.code)).size !== total) {
-    throw new Error('Doppelte Ziele');
-  }
-  const featurePools = { river: rivers, mountain: mountains, ...extraPools };
-  const countryTopics = ['quiz', 'capitals', 'flags', 'population'];
+  const features = Object.values(featurePools).flat();
+  const total = countries.length + features.length;
+  if (!Number.isInteger(count) || count < 1 || count > total) throw new RangeError('Ungültige Fragenanzahl');
+  if (new Set([...countries, ...features].map(q => q.code)).size !== total) throw new Error('Doppelte Ziele');
   const topics = [...countryTopics, ...Object.keys(featurePools)];
   const quotas = Object.fromEntries(topics.map(topic => [topic, 0]));
   let countryCount = 0;
@@ -85,19 +92,19 @@ export function questionTopic(game, question = currentQuestion(game)) {
 }
 
 export function createCorrectionGame(countries, references, random = Math.random, rivers = [], mountains = [], extraPools = {}) {
-  const byCode = new Map(countries.map(c => [c.code, c]));
-  const byRiver = new Map(rivers.map(r => [r.code, r]));
-  const byMountain = new Map(mountains.map(m => [m.code, m]));
-  const extraTargets = Object.fromEntries(Object.entries(extraPools).map(([topic, pool]) => [topic, new Map(pool.map(q => [q.code, q]))]));
+  let catalog;
+  if (countries?.catalog) {
+    ({ catalog, references, random = Math.random } = countries);
+  }
+  const pools = { ...Object.fromEntries(Object.values(TOPICS).filter(t => t.kind === 'country').map(t => [t.id, countries])),
+    river: rivers, mountain: mountains, ...extraPools };
+  const lookup = (topic, code) => catalog ? catalog.get(topic, code) : pools[topic]?.find(q => q.code === code);
   if (!references.length || references.length > 10
     || new Set(references.map(q => `${q.topic}:${q.code}`)).size !== references.length
-    || references.some(q => ['marine', 'lake', 'city'].includes(q.topic) ? !extraTargets[q.topic]?.has(q.code) : q.topic === 'mountain' ? !byMountain.has(q.code) : q.topic === 'river' ? !byRiver.has(q.code)
-      : !['quiz', 'capitals', 'flags', 'population', 'mystery'].includes(q.topic) || !byCode.has(q.code))) {
-    throw new RangeError('Ungültige Fehlerauswahl');
-  }
+    || references.some(q => !lookup(q.topic, q.code))) throw new RangeError('Ungültige Fehlerauswahl');
   return {
     questions: shuffle(references.map(q => {
-      const country = { ...(extraTargets[q.topic] ?? (q.topic === 'mountain' ? byMountain : q.topic === 'river' ? byRiver : byCode)).get(q.code), topic: q.topic };
+      const country = { ...lookup(q.topic, q.code), topic: q.topic };
       return q.topic === 'population' ? populationQuestion(country, random) : country;
     }), random),
     index: 0, answers: [], practice: true, finished: false, mode: 'correction', region: 'Welt', clearedCount: 0, reviewedCount: 0, graduatedCount: 0,
@@ -106,12 +113,17 @@ export function createCorrectionGame(countries, references, random = Math.random
 
 export function answer(game, code, validCodes) {
   if (!game || game.finished || (game.canAnswer && !game.canAnswer()) || ['population', 'mystery'].includes(questionTopic(game))
-    || game.answers.length > game.index || !validCodes.has(code)) return false;
-  const target = currentQuestion(game);
-  // A valid code from the other map layer must never submit an answer.
-  const entityTopic = ['marine', 'lake', 'mountain', 'river', 'city'].find(topic => code.startsWith(`${topic}-`)) ?? 'country';
+    || game.answers.length > game.index) return false;
   const topic = questionTopic(game);
-  if (entityTopic !== (['river', 'mountain', 'marine', 'lake', 'city'].includes(topic) ? topic : 'country')) return false;
+  if (typeof validCodes.valid === 'function') {
+    if (!validCodes.valid(topic, code)) return false;
+  } else {
+    // Compatibility for callers supplying the original selection Set.
+    if (!validCodes.has(code)) return false;
+    const kind = Object.values(TOPICS).find(t => t.kind !== 'country' && code.startsWith(`${t.kind}-`))?.kind ?? 'country';
+    if (kind !== (TOPICS[topic]?.kind ?? 'country')) return false;
+  }
+  const target = currentQuestion(game);
   game.answers.push({ target: target.code, selected: code, correct: code === target.code,
     ...(['correction', 'mixed', 'sprint'].includes(game.mode) ? { topic: target.topic } : {}) });
   game.onAnswer?.(game.answers.at(-1));

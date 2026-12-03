@@ -2,6 +2,7 @@
 // chromium --headless --remote-debugging-port=9223 --user-data-dir=/tmp/worldquiz-browser about:blank
 // Then: node scripts/browser-smoke.mjs [app-url] [debugger-url]
 import assert from 'node:assert/strict';
+import { checkMysteryRound } from './browser-mystery.mjs';
 import { checkCityRound } from './browser-cities.mjs';
 import { checkWaterRounds } from './browser-water.mjs';
 import { checkMixedRound } from './browser-mixed.mjs';
@@ -659,6 +660,7 @@ try {
       await screenshot(`/tmp/worldquiz-cities-${width}.png`);
       await checkMixedRound({ evaluate, click });
       await checkMixedRound({ evaluate, click, region: 'Welt' });
+    await checkMysteryRound({ evaluate, click });
     }
   } else if (process.argv.includes('--water-only')) {
     await cdp('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: 'reduce' }] });
@@ -668,6 +670,7 @@ try {
       await checkWaterRounds({ evaluate, click, cdp });
       await checkMixedRound({ evaluate, click });
       await checkMixedRound({ evaluate, click, region: 'Welt' });
+    await checkMysteryRound({ evaluate, click });
     }
   } else if (process.argv.includes('--reviews-only')) {
     await checkReviews({ evaluate, click, cdp, wait });
@@ -875,6 +878,7 @@ try {
     await checkWaterRounds({ evaluate, click, cdp });
     await checkMixedRound({ evaluate, click });
     await checkMixedRound({ evaluate, click, region: 'Welt' });
+    await checkMysteryRound({ evaluate, click });
   }
   }
   assert.deepEqual(exceptions, []);
@@ -890,7 +894,7 @@ try {
     console.log('River browser checks passed: regional pools, exploration, scoring, records, retry, mixed corrections, keyboard, overlap, mouse, touch, drag, pinch, desktop/mobile, local requests.');
     console.log('Screenshots: /tmp/worldquiz-rivers-1440.png, /tmp/worldquiz-rivers-320.png, /tmp/worldquiz-rivers-390.png');
   } else {
-    console.log('Browser checks passed: learning progress, profiles, flag fallback, country/capitals/flag/population/river/mountain/marine/lake/mixed quizzes, all 198 capital prompts, scoring, practice, saved corrections, records, reset dialogs, keyboard, drag, pinch, desktop/mobile, local requests.');
+    console.log('Browser checks passed: learning progress, profiles, flag fallback, country/capitals/flag/population/river/mountain/marine/lake/mixed/mystery quizzes, all 198 capital prompts, scoring, practice, saved corrections, records, reset dialogs, keyboard, drag, pinch, desktop/mobile, local requests.');
     console.log('Screenshots: /tmp/worldquiz-desktop.png, /tmp/worldquiz-mobile.png, /tmp/worldquiz-mobile-answer.png, /tmp/worldquiz-rivers-320.png');
   }
 } finally {

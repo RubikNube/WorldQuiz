@@ -2,6 +2,7 @@
 // Usage: node scripts/browser-pwa-smoke.mjs [debugger-url]
 // Serves dist on a temporary localhost port; never changes the published bundle.
 import assert from 'node:assert/strict';
+import { checkMysteryRound } from './browser-mystery.mjs';
 import { checkCityRound } from './browser-cities.mjs';
 import { checkWaterRounds } from './browser-water.mjs';
 import { checkMixedRound } from './browser-mixed.mjs';
@@ -188,6 +189,7 @@ try {
     await checkWaterRounds({ evaluate, click });
     await checkMixedRound({ evaluate, click });
     await checkMixedRound({ evaluate, click, region: 'Welt' });
+    await checkMysteryRound({ evaluate, click });
     await click('[data-mode="sprint"]');
     await click('#start');
     assert.match(await evaluate(`document.querySelector('#sprintTime').textContent`), /Start in/);

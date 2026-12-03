@@ -1,7 +1,7 @@
 import { CONTINENTS } from './game.js';
 import { PROGRESS_TOPICS } from './progress.js';
 
-export function setupProgressView({ progress, savedMistakes, targets, names, cancelAdvance, isActive, chooseCorrection }) {
+export function setupProgressView({ progress, savedMistakes, targets, names, topics = PROGRESS_TOPICS, cancelAdvance, isActive, chooseCorrection }) {
   const $ = id => document.getElementById(id);
   const dialog = $('learningProgressDialog');
   const number = new Intl.NumberFormat('de-DE');
@@ -42,7 +42,7 @@ export function setupProgressView({ progress, savedMistakes, targets, names, can
       return card;
     }));
     $('progressEmpty').hidden = summary.attempts > 0;
-    table('progressTopics', selected.topic ? [selected.topic] : PROGRESS_TOPICS, 'topic');
+    table('progressTopics', selected.topic ? [selected.topic] : topics, 'topic');
     table('progressRegions', selected.region === 'Welt' ? CONTINENTS : [selected.region], 'region');
     const rounds = progress.getRecentRounds(selected);
     $('progressRoundsEmpty').hidden = rounds.length > 0;
@@ -68,7 +68,7 @@ export function setupProgressView({ progress, savedMistakes, targets, names, can
     $('progressCorrect').disabled = isActive() || !available;
     $('progressCorrectHint').hidden = !isActive();
   }
-  $('progressTopic').append(...PROGRESS_TOPICS.map(topic => new Option(names[topic], topic)));
+  $('progressTopic').append(...topics.map(topic => new Option(names[topic], topic)));
   $('progressRegion').append(...CONTINENTS.map(region => new Option(region, region)));
   $('progressTopic').addEventListener('change', render);
   $('progressRegion').addEventListener('change', render);

@@ -400,6 +400,37 @@ vorübergehenden Deploymentfehler kann nur der fehlgeschlagene Deploymentjob ern
 gestartet werden; er verwendet den ursprünglichen Artefaktnamen. Ist das Artefakt
 bereits abgelaufen, einen neuen Workflow über **Run workflow** starten.
 
+## Architektur und Erweiterungen
+
+Die Anwendung bleibt eine statische App ohne npm-Abhängigkeiten. `src/topics.js`
+definiert stabile Themen-IDs, Beschriftungen, Kartenebenen, Regionsregeln und die
+Teilnahme an gemischten Runden. `src/topic-catalog.js` bündelt die geladenen Daten,
+Zielindizes, Auswahlprüfung und regionalen Fragenpools. Die vier Länderthemen
+teilen sich im gemischten Quiz weiterhin einen gemeinsamen Pool ohne Wiederholungen.
+
+`src/session.js` steuert Rundenstart, Antworten, Hinweise, Fortsetzung und Abbruch.
+Nur dieser Controller koordiniert das Speichern von Antworten und abgeschlossenen
+Runden sowie die Spieltimer. Uhr, Zufall und Scheduler sind für Tests austauschbar.
+Die getrennten Regeln für normale Runden, Sprint und geheimnisvolle Länder stehen
+weiterhin in ihren jeweiligen Spielmodulen. Der Controller meldet Änderungen an die
+Browseransicht; DOM, Fokus, Scrollen und Layout gehören in die Ansichten.
+
+`src/map-view.js` besitzt SVG, Ebenensichtbarkeit, Markierungen, Zoom und
+Maus-/Tastaturauswahl. Punktziele verwenden die gemeinsame Auswahl in
+`src/map-selection.js`; Flüsse behalten ihre eigene Abstandsmessung zum Verlauf.
+`src/question-view.js`, `src/results-view.js` und `src/feature-view.js` zeigen
+Fragen, Ergebnisse und Profile an. `src/app.js` lädt Daten, verbindet Controller
+und Ansichten und verwaltet Browserereignisse und Einstellungen.
+
+Neue Themen werden zuerst in `topics.js` definiert und mit ihren Daten an den
+Katalog angeschlossen. Neue Fragetypen benötigen zusätzlich ihre Darstellung und
+Antwortregeln; neue geografische Ebenen ihre generierte SVG-Ebene. Fortschritt,
+Fehlerübungen und Poolvalidierung beziehen Themen und Ziele aus dem Katalog.
+Bestehende Browser-Speicherschlüssel und Datenformate bleiben erhalten; historische
+Rekordgrößen werden ausdrücklich im Rekordmodul berücksichtigt. Die bisherigen
+positionalen Service-Konstruktoren bleiben kompatibel, neuer Anwendungscode nutzt
+benannte Optionen wie `createProgress({ catalog })`.
+
 ## Tests
 
 `npm test` prüft Ländervollständigkeit und lokale Flaggen, Kartenreferenzen,
@@ -423,6 +454,8 @@ neun Themen.
 Die Wiederholungstests prüfen Migration, Fälligkeit, sieben Intervalle, Abschluss und
 erneute Aufnahme nach Fehlern. Nur die Browser-Prüfungen für Wiederholungen starten:
 `node scripts/browser-smoke.mjs http://localhost:8000/ http://127.0.0.1:9223 --reviews-only`.
+Der Browser-Smoke-Test prüft außerdem geheimnisvolle Länder auf Desktop und Mobilgeräten,
+das Pausieren ihrer Fortsetzung im Fortschrittsdialog und die zugehörigen Fehlerübungen.
 Für Lernfortschritt prüft er leere und gefüllte Ansichten, Filter, Rundenergebnisse,
 Übungsantworten, Neuladen, die mobile Darstellung sowie das Pausieren der Automatik.
 Nur das Flussquiz prüfen: `node scripts/browser-smoke.mjs http://localhost:8000/ http://127.0.0.1:9223 --rivers-only`.
